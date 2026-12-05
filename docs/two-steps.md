@@ -9,11 +9,11 @@ Every encrypted connection starts with a key exchange: both sides agree on a fre
 Classic exchanges (X25519, ECDH, RSA) can be recorded today and broken later by a quantum computer.
 That is "harvest now, decrypt later", and it is why this step is urgent.
 
-The fix is a new key exchange algorithm, usually a hybrid of a classic one and ML-KEM, so an
+The fix is a new key exchange algorithm, usually a hybrid of a classic one and **ML-KEM**, so an
 attacker has to break both:
 
 | Protocol | Hybrid key exchange     |
-|----------|-------------------------|
+|:---------|:------------------------|
 | TLS      | `X25519MLKEM768`        |
 | OpenSSH  | `mlkem768x25519-sha256` |
 
@@ -21,7 +21,7 @@ What makes this step easy:
 
 - No new keys and no new certificates. The session key is new for every connection; your
   existing server certificates and SSH keys stay as they are.
-- It is a software update: OpenSSL 3.5 or later, OpenSSH 10 or later, and software built on them.
+- It is a software update: **OpenSSL 3.5** or later, **OpenSSH** 10 or later, and software built on them.
   Most current browsers already offer the TLS hybrid.
 - It is negotiated. A client without ML-KEM and a server with it simply fall back to the classic
   exchange, so nothing breaks. The cost is that such a connection is not protected yet.
@@ -29,13 +29,13 @@ What makes this step easy:
 ## Step 2: new keys for authentication
 
 Certificates and host keys prove who you talk to, with a signature. The post-quantum signature
-algorithms (ML-DSA, SLH-DSA) need new key pairs, which means new certificates, a new chain of CAs
+algorithms (**ML-DSA**, **SLH-DSA**) need new key pairs, which means new certificates, a new chain of CAs
 and new trust. A forged signature only matters while it can be used, so this step is less urgent
 than step 1, but it takes much longer because everything involved has to change. How hard that is
 depends on the protocol and on who controls both ends:
 
 | Protocol      | Effort | Why                                                        |
-|---------------|--------|------------------------------------------------------------|
+|:--------------|:-------|:-----------------------------------------------------------|
 | OpenSSH       | low    | You control both ends; old keys stay next to the new ones  |
 | TLS, internal | medium | You run the CA, but old clients cannot validate new certs  |
 | TLS, public   | high   | The CA must issue it; clients need to trust the algorithm  |
@@ -69,8 +69,8 @@ The [acme](../acme) area prints the whole chain (leaf, intermediate, root) for t
 ## Where each area fits
 
 | Directory                | What it shows                                               | Step |
-|--------------------------|-------------------------------------------------------------|------|
+|:-------------------------|:------------------------------------------------------------|:-----|
 | [https](../https)        | TLS 1.3 with ML-KEM and ML-DSA: nginx, s_server, curl       | 1, 2 |
-| [acme](../acme)          | ML-DSA certificates with lego from Pebble (test ACME)       | 2    |
+| [acme](../acme)          | ML-DSA certificates with LEGO from Pebble (test ACME)       | 2    |
 | [smtp](../smtp)          | SMTP STARTTLS: Postfix with the hybrid ML-KEM key exchange  | 1    |
 | [openssh](../openssh)    | OpenSSH 10.x: ML-KEM key exchange, ML-DSA host/user keys    | 1, 2 |

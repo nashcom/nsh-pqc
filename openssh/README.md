@@ -1,6 +1,6 @@
 # OpenSSH
 
-Post-quantum OpenSSH: key exchange, host and user keys, signatures and certificates.
+Post-quantum **OpenSSH**: key exchange, host and user keys, signatures and certificates.
 
 ## How it works
 
@@ -24,7 +24,7 @@ many servers and users.
 ## Where the quantum threat is, and what changes
 
 | Part                     | Classical today     | Threat                           | Post-quantum            |
-|--------------------------|---------------------|----------------------------------|-------------------------|
+|:-------------------------|:--------------------|:---------------------------------|:------------------------|
 | Key exchange (step 1)    | X25519, ECDH        | Recorded session decrypted later | `mlkem768x25519-sha256` |
 | Host, user keys (step 2) | Ed25519, ECDSA, RSA | Forged login (live only)         | ML-DSA hybrid key types |
 
@@ -33,7 +33,7 @@ many servers and users.
   is negotiated, so older servers still work.
 - **The keys are the part you decide.** A new key type means a new host key or a new user key. You
   usually control both ends, there is no CA to ask, and old and new keys can sit next to each other,
-  so this is the easiest place to start. The ML-DSA key types are newer than the key exchange:
+  so this is the easiest place to start. The **ML-DSA** key types are newer than the key exchange:
   check `ssh -Q key` on your build.
 - **The sizes grow.** An ML-DSA-44 signature is 2420 bytes against 64 for Ed25519, and the keys are
   larger too. For a login this does not matter; for signing many files it is a cost.
@@ -52,7 +52,7 @@ An sshd and a client log in with the post-quantum key exchange, an ML-DSA hybrid
 user key. The same key signs a file, and a CA key signs a user key into a certificate.
 
 | It shows                                                      | It does not show                                 |
-|---------------------------------------------------------------|--------------------------------------------------|
+|:--------------------------------------------------------------|:-------------------------------------------------|
 | The post-quantum key exchange, negotiated and checked         | Other clients: PuTTY, Windows OpenSSH, libraries |
 | An ML-DSA hybrid host key and user key, and a login with them | FIDO (hardware) keys                             |
 | File signatures with `ssh-keygen -Y sign`                     | SSH host certificates (only user certificates)   |
@@ -60,7 +60,7 @@ user key. The same key signs a file, and a CA key signs a user key into a certif
 
 ## Versions
 
-`alpine:latest` has OpenSSH 10.6 with OpenSSL 3.5.10 (Ubuntu is on 10.2). The version this was
+`alpine:latest` has **OpenSSH 10.6** with **OpenSSL 3.5.10** (Ubuntu is on 10.2). The version this was
 written against reports:
 
 ```
@@ -125,7 +125,7 @@ docker compose up -d --build
 Every test prints one result line, and `./run.sh` ends with a summary of all of them:
 
 | Result       | Meaning                                                           |
-|--------------|-------------------------------------------------------------------|
+|:-------------|:------------------------------------------------------------------|
 | `[ PASSED ]` | The lab behaved as expected, also when a test is meant to fail    |
 | `[ FAILED ]` | Something did not behave as expected; `run.sh` then exits with 1  |
 
@@ -138,7 +138,7 @@ the summary. The helpers are in [testlib.sh](../testlib.sh).
 Set in `.env` (see `.env.example`):
 
 | Setting       | Meaning                                                      |
-|---------------|--------------------------------------------------------------|
+|:--------------|:-------------------------------------------------------------|
 | ALPINE_TAG    | Alpine tag the image is built on (default: latest)           |
 | SSH_KEX       | Key exchange the client offers, e.g. mlkem768x25519-sha256   |
 | SSH_HOSTKEY   | Host key algorithm (default ssh-mldsa44-ed25519; empty: ssh chooses) |
@@ -148,7 +148,7 @@ Set in `.env` (see `.env.example`):
 No ports are published by default. Containers and ports:
 
 | Container      | Role   | Published with compose.ports.yml |
-|----------------|--------|----------------------------------|
+|:---------------|:-------|:---------------------------------|
 | sshd-pqc       | sshd   | 2222 (to 22 in the container)    |
 | ssh-client-pqc | client | none (started by the scripts)    |
 

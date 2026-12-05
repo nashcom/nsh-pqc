@@ -6,7 +6,7 @@ the recommendations, and finally the lab.
 ## 1. The technology and the challenge
 
 | Page                           | What it explains                                                   |
-|--------------------------------|--------------------------------------------------------------------|
+|:-------------------------------|:-------------------------------------------------------------------|
 | [background.md](background.md) | Why post-quantum, what replaces RSA and elliptic curves, 4 first steps |
 | [two-steps.md](two-steps.md)   | The two steps: key exchange first, then new keys and certificates  |
 | [smime.md](smime.md)           | S/MIME: the hardest case, because most certificates are RSA        |

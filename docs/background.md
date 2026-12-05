@@ -15,7 +15,7 @@ Why post-quantum cryptography, what replaces RSA and elliptic curves, and where 
 Standardized by NIST in August 2024 (FIPS 203, 204 and 205):
 
 | Purpose            | Algorithm | Note                                        |
-|--------------------|-----------|---------------------------------------------|
+|:-------------------|:----------|:--------------------------------------------|
 | Key exchange       | ML-KEM    | Runs on normal computers, not "quantum"     |
 | Signatures         | ML-DSA    | Lattice based, the general purpose choice   |
 | Signatures         | SLH-DSA   | Hash based, a different mathematical basis  |
@@ -23,11 +23,11 @@ Standardized by NIST in August 2024 (FIPS 203, 204 and 205):
 Hybrids combine a classic and a post-quantum algorithm, so an attacker has to break both:
 
 - TLS: `X25519MLKEM768` key exchange
-- OpenSSH: `mlkem768x25519-sha256` key exchange (default in OpenSSH 10)
+- **OpenSSH**: `mlkem768x25519-sha256` key exchange (default in OpenSSH 10)
 
 ## First steps
 
-1. TLS: with OpenSSL 3.5 or later, `openssl s_client -connect yoursite:443 -brief` shows the
+1. TLS: with **OpenSSL 3.5** or later, `openssl s_client -connect yoursite:443 -brief` shows the
    negotiated group. Look for `X25519MLKEM768`. (`https/` does this in the lab.)
 2. nginx on OpenSSL 3.5 offers it by default. If `ssl_ecdh_curve` pins a list, put
    `X25519MLKEM768` first.

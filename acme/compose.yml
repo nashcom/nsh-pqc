@@ -1,4 +1,4 @@
-# PQC lab: ACME with lego and Pebble. Network "pqc-lab", fixed container names,
+# PQC lab: ACME with LEGO and Pebble. Network "pqc-lab", fixed container names,
 # no host ports by default (see compose.ports.yml). Settings come from .env (see .env.example).
 
 include:
@@ -11,9 +11,9 @@ networks:
 
 services:
 
-  # lego (ACME client, /lego in the Nash!Com image) against Pebble. Run by lego_pebble.sh.
+  # LEGO (ACME client, /lego in the Nash!Com image) against Pebble. Run by lego_pebble.sh.
   # Pebble runs with PEBBLE_VA_ALWAYS_VALID: no challenge connection is made, so the HTTP
-  # listener is only needed by lego itself. Pebble's own certificate is a test certificate.
+  # listener is only needed by LEGO itself. Pebble's own certificate is a test certificate.
   lego:
     profiles: ["lego"]
     image: ${LEGO_IMAGE:-ghcr.io/nashcom/domino-nrpc-proxy:latest}
@@ -36,7 +36,7 @@ services:
     volumes:
       - ./lego-data:/lego-data
 
-  # nginx serving the certificate lego got from Pebble. Started by nginx_lego.sh after the
+  # nginx serving the certificate LEGO got from Pebble. Started by nginx_lego.sh after the
   # certificate exists. On the network it has the real name of the certificate, so clients
   # verify the real FQDN (no localhost workaround).
   nginx:

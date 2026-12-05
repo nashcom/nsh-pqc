@@ -4,13 +4,13 @@
 >
 > - Two challenges, two timelines: **protect confidentiality today, build quantum-resistant trust
 >   for tomorrow. Start both now.**
-> - **Step 1, key exchange (urgent):** update to OpenSSL 3.5 or later and OpenSSH 10 or later, make
->   sure the hybrid ML-KEM key exchange is negotiated, and check it. No new identity keys needed.
+> - **Step 1, key exchange (urgent):** update to **OpenSSL 3.5** or later and **OpenSSH** 10 or later, make
+>   sure the hybrid **ML-KEM** key exchange is negotiated, and check it. No new identity keys needed.
 > - **Step 2, signatures and certificates (long):** new keys, which always mean new certificates,
 >   and CAs that every relying party has to trust. SSH can start now: you control both ends and
 >   need no CA. For TLS and public certificates, prepare and test now; the CAs and clients decide
 >   when you can switch.
-> - **S/MIME** is a separate case: with OpenSSL 3.5 you can sign with ML-DSA, but not yet encrypt
+> - **S/MIME** is a separate case: with OpenSSL 3.5 you can sign with **ML-DSA**, but not yet encrypt
 >   to ML-KEM.
 > - **Try it:** `./setup.sh`, then `cd https && ./run.sh`. Everything runs in containers.
 
@@ -76,7 +76,7 @@ Moving to post-quantum cryptography is not one change but two, and they are very
 effort and urgency. Most of the confusion comes from mixing them up.
 
 | Step | What changes                              | Effort                       | New identity keys |
-|------|-------------------------------------------|------------------------------|-------------------|
+|:-----|:------------------------------------------|:-----------------------------|:------------------|
 | 1    | Key exchange: secure encryption           | Software update, negotiated  | No                |
 | 2    | Signatures: new keys and certificates     | Depends on protocol and CA   | Yes               |
 
@@ -101,7 +101,7 @@ Check the versions of your own software: support depends on the library
 (OpenSSL 3.5 or later, OpenSSH 10 or later) and on the product built on it.
 
 | Protocol      | Step 1: key exchange           | Step 2: keys, certificates         | Lab status                      |
-|---------------|--------------------------------|------------------------------------|---------------------------------|
+|:--------------|:-------------------------------|:-----------------------------------|:--------------------------------|
 | TLS, HTTPS    | `X25519MLKEM768` hybrid        | ML-DSA in lab; public: not yet     | Verified                        |
 | ACME          | As TLS                         | ML-DSA-65 enrollment, test CA      | Verified (test CA)              |
 | OpenSSH       | `mlkem768x25519-sha256`        | ML-DSA hybrid keys, signatures, CA | Verified                        |
@@ -122,7 +122,7 @@ Recommendations, in this order:
    you control both ends and need no CA. They need a recent build, so check `ssh -Q key` on
    your version first; keep the classic keys until every client you use supports the new ones.
 
-4. **SMTP:** enable the hybrid key exchange in the mail server (Postfix, Domino, others) and do
+4. **SMTP:** enable the hybrid key exchange in the mail server (**Postfix**, Domino, others) and do
    not spend effort on the certificate type: servers hardly check it. Opportunistic TLS protects
    against passive interception (recording), not necessarily against an active attacker who
    downgrades or impersonates; where you use DANE or MTA-STS, certificates matter again.
@@ -154,10 +154,10 @@ look for. It is for learning and testing, not a production configuration.
 ### Areas
 
 | Directory          | What it shows                                                   | Step |
-|--------------------|-----------------------------------------------------------------|------|
+|:-------------------|:----------------------------------------------------------------|:-----|
 | [docs](docs)       | Background, first steps, [S/MIME](docs/smime.md)                | 1, 2 |
 | [https](https)     | TLS 1.3 with ML-KEM and ML-DSA: nginx, s_server, curl           | 1, 2 |
-| [acme](acme)       | ML-DSA certificate with lego from Pebble, served by nginx       | 2    |
+| [acme](acme)       | ML-DSA certificate with LEGO from Pebble, served by nginx       | 2    |
 | [smtp](smtp)       | SMTP STARTTLS: Postfix with the hybrid ML-KEM key exchange      | 1    |
 | [openssh](openssh) | OpenSSH 10.x: ML-KEM key exchange, ML-DSA host/user keys, signatures, CA| 1, 2 |
 | [smime](smime)     | S/MIME with openssl cms: RSA and ML-DSA; ML-KEM encryption not yet possible | 1, 2 |
@@ -177,18 +177,19 @@ The shell scripts share a few helper functions (the headers, the network, the Op
 
 ### Container image
 
-The labs use the [Nash!Com](https://github.com/nashcom) image `ghcr.io/nashcom/domino-nrpc-proxy`
+The labs use the Nash!Com image `ghcr.io/nashcom/domino-nrpc-proxy`
+([source and Dockerfile](https://github.com/nashcom/domino-nrpc-proxy), by [Nash!Com](https://github.com/nashcom))
 wherever they need a recent crypto stack. It is Alpine based and tracks upstream releases closely,
 so new algorithms such as ML-KEM and ML-DSA are available as soon as the libraries ship them.
-Despite its name, `domino-nrpc-proxy` is not specific to Domino here: for the labs it is a generic
-NGINX, OpenSSL, curl and lego environment.
+The image is built for the Domino NRPC SNI proxy, which is its main purpose. It also ships a current
+**NGINX**, OpenSSL, curl and **LEGO**, and these are what the labs use.
 
-| Component | Used for                                  | Version when this was written |
-|-----------|-------------------------------------------|-------------------------------|
-| NGINX     | TLS server in the https area              | 1.31.10                       |
-| OpenSSL   | s_server, s_client, key generation        | 3.5.10                        |
-| curl      | HTTPS test client (built with OpenSSL)    | 8.23.0                        |
-| lego      | ACME client in the acme area              | 5.9.0                         |
+| Component   | Used for                                  | Version when this was written |
+|:------------|:------------------------------------------|:------------------------------|
+| **NGINX**   | TLS server in the https area              | 1.31.10                       |
+| **OpenSSL** | s_server, s_client, key generation        | 3.5.10                        |
+| **curl**    | HTTPS test client (built with OpenSSL)    | 8.23.0                        |
+| **LEGO**    | ACME client in the acme area              | 5.9.0                         |
 
 `./setup.sh` pulls the images and then runs `./about.sh`, which prints the versions they contain
 (see [Quick start](#quick-start)). You can run `./about.sh` on its own at any time, so the table
@@ -237,14 +238,14 @@ The READMEs of the areas list the individual scripts if you want to run a step o
 ### Scripts in the main directory
 
 | Script     | What it does                                                              |
-|------------|---------------------------------------------------------------------------|
+|:-----------|:--------------------------------------------------------------------------|
 | setup.sh   | Checks Docker, Compose and OpenSSL, creates the network, pulls the images |
 | about.sh   | Prints the versions inside the images; called by setup.sh                 |
 
 Both take an optional area: `./setup.sh https`, `./about.sh openssh`.
 
 | setup.sh checks and does                  | If it fails                                          |
-|-------------------------------------------|------------------------------------------------------|
+|:------------------------------------------|:-----------------------------------------------------|
 | `docker` is installed                     | Stops: install Docker                                |
 | Compose 2.20 or later                     | Stops: the acme area needs `include`                 |
 | The Docker engine is running              | Stops: start Docker                                  |

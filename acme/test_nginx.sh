@@ -1,6 +1,6 @@
 #!/bin/sh
-# Connects to nginx with the certificate from lego, verifying it against Pebble's root, with a
-# modern client and with an old one. Runs in the lego container: it has openssl and curl.
+# Connects to nginx with the certificate from LEGO, verifying it against Pebble's root, with a
+# modern client and with an old one. Runs in the LEGO container: it has openssl and curl.
 # Usage: test_nginx.sh [domain]   (default: first of LEGO_DOMAINS)
 . "$(dirname "$0")/env.sh"
 

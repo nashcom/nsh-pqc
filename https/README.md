@@ -1,6 +1,6 @@
 # HTTPS
 
-TLS 1.3 with post-quantum algorithms: a hybrid key exchange and ML-DSA certificates.
+TLS 1.3 with post-quantum algorithms: a hybrid key exchange and **ML-DSA** certificates.
 
 ## How it works
 
@@ -19,7 +19,7 @@ HTTPS is TLS protecting web traffic. In TLS 1.3 the handshake has three parts:
 ## Where the quantum threat is, and what changes
 
 | Part                  | Classical today | Threat                                 | Post-quantum            |
-|-----------------------|-----------------|----------------------------------------|-------------------------|
+|:----------------------|:----------------|:---------------------------------------|:------------------------|
 | Key exchange (step 1) | X25519, ECDH    | Recorded traffic decrypted later       | Hybrid `X25519MLKEM768` |
 | Signature (step 2)    | RSA, ECDSA      | Server impersonated (only while valid) | ML-DSA                  |
 
@@ -36,7 +36,7 @@ HTTPS is TLS protecting web traffic. In TLS 1.3 the handshake has three parts:
 
 ## What to check in your own environment
 
-1. Which TLS library terminates TLS, and is it OpenSSL 3.5 or later (or a product built on it)?
+1. Which TLS library terminates TLS, and is it **OpenSSL 3.5** or later (or a product built on it)?
 2. Does your configuration list the groups (`ssl_ecdh_curve` in nginx, `Groups` in OpenSSL)? If
    it does, is the hybrid in the list?
 3. Which of your clients really use it? Log the group: nginx has `$ssl_curve`, the lab's log
@@ -50,7 +50,7 @@ certificate with an ECDSA P-384 fallback. They are checked with `openssl s_clien
 testssl.sh, and the negotiated group is shown in the output and in the nginx log.
 
 | It shows                                          | It does not show                                                    |
-|---------------------------------------------------|---------------------------------------------------------------------|
+|:--------------------------------------------------|:--------------------------------------------------------------------|
 | The hybrid group negotiated, with the real output | A public post-quantum certificate ([why not](../docs/public-ca.md)) |
 | An ML-DSA certificate and a classical fallback    | The ECDSA fallback in a test: it is configured only                 |
 | The same checks with three different tools        | Which browsers and clients support it                               |
@@ -80,7 +80,7 @@ docker compose up -d
 ## Containers
 
 | Container    | Service  | What it does                                               |
-|--------------|----------|------------------------------------------------------------|
+|:-------------|:---------|:-----------------------------------------------------------|
 | nginx-pqc    | nginx    | nginx with both certificates, answers with the TLS details |
 | openssl-pqc  | openssl  | `openssl s_server -www` with both certificates             |
 | client-pqc   | client   | Test tools (`openssl s_client`, curl), started by scripts  |
@@ -96,7 +96,7 @@ Both servers listen on 8443 inside their container.
 `test_curl.sh` without a target tests both servers, each under its own header.
 
 | Script             | What it does                                                   |
-|--------------------|----------------------------------------------------------------|
+|:-------------------|:---------------------------------------------------------------|
 | create_key_cert.sh | Creates the ML-DSA-65 and ECDSA P-384 keys and certificates    |
 | openssl_client.sh  | `openssl s_client` with `X25519MLKEM768` and `mldsa65`         |
 | test_curl.sh       | curl with the ML-DSA certificate as trusted root               |
@@ -107,7 +107,7 @@ Both servers listen on 8443 inside their container.
 ## Examples
 
 [EXAMPLES.md](EXAMPLES.md) has commands to run against the lab with `openssl s_client`, `curl`
-and `testssl.sh`: what was negotiated, a client without ML-KEM, the groups the server accepts,
+and `testssl.sh`: what was negotiated, a client without **ML-KEM**, the groups the server accepts,
 the ML-DSA certificate and the ECDSA fallback, and how to see the hybrid in the nginx log.
 
 The certificates name `localhost`. In container mode the scripts connect to the container name
@@ -136,7 +136,7 @@ anything FAILED. A test that is meant to fail is PASSED when it is refused. The 
 Set in `.env` (copy `.env.example`); every setting has a default:
 
 | Setting             | Default                   | Meaning                                  |
-|---------------------|---------------------------|------------------------------------------|
+|:--------------------|:--------------------------|:-----------------------------------------|
 | RUN_MODE            | container                 | Where the scripts run their tools        |
 | NGINX_IMAGE         | Nash!Com proxy image      | Image for nginx                          |
 | OPENSSL_IMAGE       | Nash!Com proxy image      | Image for s_server and the client        |

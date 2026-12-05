@@ -37,7 +37,7 @@ case " $AREAS " in
       echo "nginx   : $(/nginx -v 2>&1 | cut -d/ -f2)"
       echo "openssl : $(openssl version | cut -d" " -f2)"
       echo "curl    : $(curl --version | head -n 1 | cut -d" " -f2)"
-      echo "lego    : $(/lego --version 2>&1 | head -n 1 | cut -d" " -f3)"'
+      echo "LEGO    : $(/lego --version 2>&1 | head -n 1 | cut -d" " -f3)"'
     ;;
 esac
 

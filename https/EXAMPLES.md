@@ -9,7 +9,7 @@ host needs only Docker.
 `./client.sh <command>` runs a command in the client container on the network `pqc-lab`:
 
 | Name in the lab        | What it is                                          |
-|------------------------|-----------------------------------------------------|
+|:-----------------------|:----------------------------------------------------|
 | nginx-pqc:8443         | nginx with the ML-DSA and the ECDSA certificate     |
 | openssl-pqc:8443       | `openssl s_server`, same certificates               |
 | /tls/mldsa65.crt       | Trust anchor for the ML-DSA certificate             |
@@ -158,7 +158,7 @@ s_client output is the reference.
 ```
 
 | Option | What it checks                          |
-|--------|-----------------------------------------|
+|:-------|:----------------------------------------|
 | -p     | Protocols (TLS 1.0 to 1.3)              |
 | -f     | Forward secrecy: ciphers and groups     |
 | -S     | Server defaults: the certificate        |
@@ -178,7 +178,7 @@ openssl s_client -connect localhost:8443 -brief -groups X25519MLKEM768 -CAfile t
 ## Summary
 
 | Question                                     | Example |
-|----------------------------------------------|---------|
+|:---------------------------------------------|:--------|
 | Which group and certificate did we get?      | 1       |
 | What does a client without ML-KEM get?       | 2, 9    |
 | Which groups does the server accept?         | 3       |

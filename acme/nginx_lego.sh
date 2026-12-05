@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts nginx with the certificate lego got from Pebble (run lego_pebble.sh first).
+# Starts nginx with the certificate LEGO got from Pebble (run lego_pebble.sh first).
 . "$(dirname "$0")/env.sh"
 
 DOMAIN="${LEGO_DOMAINS:-pqc.example.com}"
@@ -7,7 +7,7 @@ DOMAIN="${DOMAIN%%,*}"
 
 print_header \
   "Serve the certificate with nginx" \
-  "What happens: nginx starts and uses the certificate and key that lego created." \
+  "What happens: nginx starts and uses the certificate and key that LEGO created." \
   "On the lab network the server has the name $DOMAIN, the same name that is in" \
   "the certificate. This is the whole path: a test CA issued the certificate," \
   "and a web server now uses it."
@@ -20,7 +20,7 @@ fi
 
 docker compose --profile nginx up -d nginx
 RC=$?
-verdict ok $RC "Start nginx with the certificate from lego"
+verdict ok $RC "Start nginx with the certificate from LEGO"
 
 sleep 3
 

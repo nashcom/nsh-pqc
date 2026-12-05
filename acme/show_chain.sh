@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prints every certificate of the issued chain (leaf, intermediate, root) and verifies it.
-# lego writes leaf + intermediate; the root is fetched from Pebble's management interface
-# (new for each start of Pebble). Runs in the lego container, so Pebble has to be running.
+# LEGO writes leaf + intermediate; the root is fetched from Pebble's management interface
+# (new for each start of Pebble). Runs in the LEGO container, so Pebble has to be running.
 # Usage: show_chain.sh [domain]   (default: first of LEGO_DOMAINS)
 . "$(dirname "$0")/env.sh"
 

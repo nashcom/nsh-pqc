@@ -20,15 +20,15 @@ message exists.
 ## Where the quantum threat is, and what changes
 
 | Part                      | Classical today | Threat                         | Post-quantum                |
-|---------------------------|-----------------|--------------------------------|-----------------------------|
+|:--------------------------|:----------------|:-------------------------------|:----------------------------|
 | Wrapping the key (step 1) | RSA, ECDH       | Stored mail opened later       | ML-KEM, in CMS via RFC 9629 |
 | Signature (step 2)        | RSA, ECDSA      | Forged signature (while valid) | ML-DSA                      |
 
 - **Encryption is the urgent part**, and for S/MIME it is also the hard part. Mail is kept for years
   in mailboxes and archives, so a recording is a stored copy. And unlike TLS, there is no
-  "update the software" shortcut: a post-quantum recipient needs a new key (ML-KEM) and a
+  "update the software" shortcut: a post-quantum recipient needs a new key (**ML-KEM**) and a
   certificate for it, and the sender needs that certificate.
-- **Two certificates per person.** ML-KEM can only encrypt and ML-DSA can only sign, so where one
+- **Two certificates per person.** ML-KEM can only encrypt and **ML-DSA** can only sign, so where one
   RSA certificate did both, a post-quantum user has two.
 - **The sizes grow**, see the results below: a signed message is several times larger, and so
   are certificates and directories.
@@ -51,7 +51,7 @@ certificates side by side. The two steps of [the migration](../docs/two-steps.md
 and every header says which one it belongs to:
 
 | Step | S/MIME function                        | Why it matters                             |
-|------|----------------------------------------|--------------------------------------------|
+|:-----|:---------------------------------------|:-------------------------------------------|
 | 1    | Encryption: the content key is wrapped | Urgent: stored mail can be decrypted later |
 | 2    | Signatures, certificates, CAs          | New keys and trust; less urgent            |
 
@@ -61,10 +61,10 @@ and every header says which one it belongs to:
 3. Step 2: a message is signed with each signing certificate and verified, then changed, then
    verified against the wrong CA.
 
-Result with OpenSSL 3.5.10:
+Result with **OpenSSL 3.5.10**:
 
 | Step | Function                | Result                                                    |
-|------|-------------------------|-----------------------------------------------------------|
+|:-----|:------------------------|:----------------------------------------------------------|
 | 1    | Encrypt, RSA            | Works                                                     |
 | 1    | Encrypt, ML-KEM         | Not possible: `cms` has no KEM recipient (RFC 9629)       |
 | 2    | Sign and verify, RSA    | Works                                                     |
@@ -79,7 +79,7 @@ Result with OpenSSL 3.5.10:
 `run.sh` explains each step in a header; `./run.sh down` deletes the keys. The steps by hand:
 
 | Script             | Step  | What it does                                                    |
-|--------------------|-------|-----------------------------------------------------------------|
+|:-------------------|:------|:----------------------------------------------------------------|
 | create_ca.sh       | Setup | Creates the RSA CA and the ML-DSA-65 CA                         |
 | create_users.sh    | Setup | Creates Alice's RSA, ML-DSA-65 and ML-KEM-768 certificates      |
 | encrypt_decrypt.sh | 1     | Encrypts to RSA and to ML-KEM, and decrypts                     |
@@ -106,9 +106,9 @@ the docs. The helpers are in [testlib.sh](../testlib.sh).
 Set in `.env` (see `.env.example`); every setting has a default:
 
 | Setting     | Default                            | Meaning                         |
-|-------------|------------------------------------|---------------------------------|
+|:------------|:-----------------------------------|:--------------------------------|
 | SMIME_IMAGE | ghcr.io/nashcom/domino-nrpc-proxy  | Image that provides openssl 3.5 |
 
 | Container  | Role                                  | Ports |
-|------------|---------------------------------------|-------|
+|:-----------|:--------------------------------------|:------|
 | smime-pqc  | Runs the openssl commands, then exits | none  |

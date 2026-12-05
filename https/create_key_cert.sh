@@ -1,6 +1,6 @@
 #!/bin/sh
 # Generates the demo keys and certificates in tls/ (not in git, see .gitignore)
-# These are localhost certificates for the examples. ACME (lego/Pebble) uses real FQDNs.
+# These are localhost certificates for the examples. ACME (LEGO/Pebble) uses real FQDNs.
 . "$(dirname "$0")/env.sh"
 
 print_header \

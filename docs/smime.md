@@ -2,7 +2,7 @@
 
 S/MIME is the hard case: nearly all deployed S/MIME certificates are RSA, and the whole chain
 (clients, CAs, gateways, archives) has to move together. This page collects what matters and what
-to check. The [smime](../smime) lab shows what OpenSSL 3.5 can do today; the results are below.
+to check. The [smime](../smime) lab shows what **OpenSSL 3.5** can do today; the results are below.
 
 ## What S/MIME uses
 
@@ -24,8 +24,8 @@ to check. The [smime](../smime) lab shows what OpenSSL 3.5 can do today; the res
 
 The IETF LAMPS working group defines the building blocks:
 
-- Key encapsulation (KEMs) in CMS: RFC 9629 defines how a KEM such as ML-KEM wraps the content key.
-- ML-KEM, ML-DSA and SLH-DSA in X.509 certificates and in CMS: published or in progress
+- Key encapsulation (KEMs) in CMS: RFC 9629 defines how a KEM such as **ML-KEM** wraps the content key.
+- ML-KEM, **ML-DSA** and **SLH-DSA** in X.509 certificates and in CMS: published or in progress
   as LAMPS documents. Check the current status and RFC numbers before you rely on them.
 - Composite and hybrid certificates (a classic and a post-quantum key combined) are being
   specified so that mixed environments can be bridged.
@@ -55,7 +55,7 @@ The IETF LAMPS working group defines the building blocks:
 The measured result of `openssl cms` with a private RSA CA and a private ML-DSA-65 CA:
 
 | Step | Function                | Result                                                   |
-|------|-------------------------|----------------------------------------------------------|
+|:-----|:------------------------|:---------------------------------------------------------|
 | 1    | Encrypt, RSA            | Works (key transport, `ktri`)                            |
 | 1    | Encrypt, ML-KEM         | Not possible: `operation not supported for this keytype` |
 | 2    | Sign and verify, RSA    | Works                                                    |

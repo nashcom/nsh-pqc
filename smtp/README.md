@@ -21,7 +21,7 @@ gap: they tell senders to require TLS and to verify the certificate.
 ## Where the quantum threat is, and what changes
 
 | Part                  | Classical today | Threat                            | Post-quantum                |
-|-----------------------|-----------------|-----------------------------------|-----------------------------|
+|:----------------------|:----------------|:----------------------------------|:----------------------------|
 | Key exchange (step 1) | X25519, ECDH    | Recorded mail decrypted later     | Hybrid `X25519MLKEM768`     |
 | Certificate (step 2)  | RSA, ECDSA      | Only where checked: MTA-STS, DANE | ML-DSA, when a CA offers it |
 
@@ -37,7 +37,7 @@ gap: they tell senders to require TLS and to verify the certificate.
 
 ## What to check in your own environment
 
-1. Which mail server and which OpenSSL does it use? The hybrid needs OpenSSL 3.5 or later.
+1. Which mail server and which **OpenSSL** does it use? The hybrid needs OpenSSL 3.5 or later.
 2. Do the TLS settings of the mail server pin a list of groups? Is the hybrid in it?
 3. What does the mail log say about the connections? The lines depend on the version; the
    group the client sees (as in this lab) is the reference.
@@ -45,11 +45,11 @@ gap: they tell senders to require TLS and to verify the certificate.
 
 ## The lab
 
-A Postfix server offers `X25519MLKEM768` first. A client connects twice, once offering only the
+A **Postfix** server offers `X25519MLKEM768` first. A client connects twice, once offering only the
 hybrid and once only a classical group, and shows what each connection negotiated.
 
 | It shows                                      | It does not show                                 |
-|-----------------------------------------------|--------------------------------------------------|
+|:----------------------------------------------|:-------------------------------------------------|
 | The hybrid and the classical group negotiated | Outbound connections of Postfix: only receiving  |
 | What the server offers first                  | MTA-STS and DANE, where certificates are checked |
 |                                               | Domino and other mail servers                    |
@@ -72,7 +72,7 @@ docker compose up -d --build
 - `smtp_check.sh` runs `openssl s_client -starttls smtp` in a client container, offering one
   group, and prints the negotiated TLS parameters and the TLS lines from the Postfix log.
 - With `X25519MLKEM768` the output should show that group; with `X25519` it shows the
-  classic exchange. Postfix accepts both, so this is how a client without ML-KEM looks.
+  classic exchange. Postfix accepts both, so this is how a client without **ML-KEM** looks.
 - No ports are published by default. The container is `postfix-pqc`, the client `smtp-client-pqc`.
 
 ## Results
@@ -86,7 +86,7 @@ helpers are in [testlib.sh](../testlib.sh).
 Set in `.env` (see `.env.example`):
 
 | Setting        | Default                                | Meaning                               |
-|----------------|----------------------------------------|---------------------------------------|
+|:---------------|:---------------------------------------|:--------------------------------------|
 | ALPINE_TAG     | latest                                 | Alpine tag the image is built on      |
 | SMTP_KEY_TYPE  | ecdsa                                  | Certificate key: ecdsa or mldsa65     |
 | SMTP_GROUPS    | X25519MLKEM768 X25519 prime256v1 ...   | Groups Postfix offers, in order       |

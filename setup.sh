@@ -104,7 +104,7 @@ for AREA in $AREAS
 do
   print_header "Area: $AREA"
 
-  # COMPOSE_PROFILES=* includes the client, lego and testssl services
+  # COMPOSE_PROFILES=* includes the client, LEGO and testssl services
   ( cd "$AREA" && COMPOSE_PROFILES='*' docker compose pull --ignore-buildable ) || RC=1
 
   if [ -f "$AREA/Dockerfile" ]
