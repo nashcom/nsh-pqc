@@ -8,7 +8,7 @@ cd "$(dirname "$0")" || exit 1
 # print_header
 . ./lib.sh
 
-AREAS="${*:-https acme smtp openssh}"
+AREAS="${*:-https acme smtp openssh smime}"
 RC=0
 
 # Image of the Nash!Com stack; a different one can be set with NGINX_IMAGE in the environment
@@ -32,7 +32,7 @@ about_image()
 }
 
 case " $AREAS " in
-  *" https "*|*" acme "*)
+  *" https "*|*" acme "*|*" smime "*)
     about_image "$NASHCOM_IMAGE" '
       echo "nginx   : $(/nginx -v 2>&1 | cut -d/ -f2)"
       echo "openssl : $(openssl version | cut -d" " -f2)"

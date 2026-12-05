@@ -7,7 +7,7 @@ cd "$(dirname "$0")" || exit 1
 # print_header
 . ./lib.sh
 
-AREAS="https acme smtp openssh"
+AREAS="https acme smtp openssh smime"
 RC=0
 
 # Show the full image build output (set BUILDKIT_PROGRESS=auto for the compact view)

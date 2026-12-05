@@ -19,7 +19,9 @@
 Post-quantum migration is not simply a matter of replacing cryptographic algorithms. It is two
 challenges with two timelines. Both need action now, even though their deployment differs.
 
-**Protect confidentiality today.** Encrypted traffic can be recorded now and decrypted later, once
+### Protect confidentiality today
+
+Encrypted traffic can be recorded now and decrypted later, once
 sufficiently capable quantum computers exist: harvest now, decrypt later. Nobody knows the date,
 but the confidentiality lifetime of your data starts today. Hybrid key exchange combines proven
 classical cryptography with **ML-KEM**; TLS and SSH already offer practical paths with current
@@ -27,7 +29,9 @@ open-source software. Verify what is actually negotiated and find the gaps. Your
 authentication can stay in place for this first step, but it does not protect against an
 attacker who can forge classical signatures in real time.
 
-**Build quantum-resistant trust for tomorrow.** Authentication is a different challenge:
+### Build quantum-resistant trust for tomorrow
+
+Authentication is a different challenge:
 post-quantum signatures such as **ML-DSA** have to reach root and intermediate CAs, server and user
 identities, enrollment and renewal, trust stores, validation, and software and document signing.
 That takes coordination between vendors, CAs, administrators, developers and relying parties, and

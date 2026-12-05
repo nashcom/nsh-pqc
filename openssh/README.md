@@ -29,7 +29,7 @@ Verified in this lab (OpenSSH 10.6): the key exchange `mlkem768x25519-sha256`, t
 `ssh-mldsa44-ed25519`, a login with an `mldsa44-ed25519` user key, file signatures with
 `ssh-keygen -Y sign` and `-Y verify` (5365 bytes against 294 for Ed25519), and user certificates
 signed by an ML-DSA hybrid CA key, including the refusal of a wrong user and of an expired
-certificate. 14 of 14 checks passed.
+certificate. All checks passed in the run summary.
 
 ## Quick start
 

@@ -37,8 +37,10 @@ The account, the certificate and the keys are written to `lego-data/` (not in gi
 ## What to know
 
 - ACME uses real FQDNs, never localhost. `example.com` is reserved for documentation, so it is
-  safe to use; `LEGO_DOMAINS` can be changed in `.env`, and then the file names in `nginx.conf`
-  have to be changed as well.
+  safe to use. `LEGO_DOMAINS` can be changed in `.env`, but the name is also in two other
+  places that do not read it: the network alias `pqc.example.com` of the nginx service in
+  `compose.yml`, and `server_name` plus the two certificate file names in `nginx.conf`. Change all
+  three together.
 - Pebble runs with `PEBBLE_VA_ALWAYS_VALID=1`: it accepts every challenge without connecting
   anywhere, so the name does not have to resolve and the HTTP-01 listener of lego is not tested.
 - lego skips verification of Pebble's own TLS certificate (`LEGO_TLS_SKIP_VERIFY`); Pebble
