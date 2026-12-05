@@ -1,0 +1,19 @@
+services:
+
+  pebble:
+
+    image: ghcr.io/letsencrypt/pebble:latest
+    container_name: pebble-pqc
+    hostname: pebble-pqc
+
+    command: ["-config", "/test/pebble-config.json"]
+
+    # Ports 14000 (ACME) and 15000 (management) are published by compose.ports.yml
+
+    environment:
+      PEBBLE_VA_NOSLEEP: "1"
+      PEBBLE_VA_ALWAYS_VALID: "1"
+      PEBBLE_WFE_NONCEREJECT: "0"
+
+    volumes:
+      - ./pebble-config.json:/test/pebble-config.json:ro

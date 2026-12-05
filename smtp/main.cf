@@ -1,0 +1,31 @@
+# Minimal Postfix for the STARTTLS demo. It accepts mail for local addresses only and never relays.
+# TLS group list and certificate type are set by entrypoint.sh from SMTP_GROUPS / SMTP_KEY_TYPE.
+
+myhostname = postfix-pqc
+myorigin = postfix-pqc
+mydestination = postfix-pqc, localhost
+
+# Log to stdout so "docker logs" shows the TLS lines
+maillog_file = /dev/stdout
+
+inet_interfaces = all
+inet_protocols = ipv4
+
+# Never trust the Docker network for relaying; unknown destinations are rejected
+mynetworks = 127.0.0.0/8
+smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
+
+# No aliases database needed
+alias_maps =
+alias_database =
+
+# STARTTLS is offered, not required. The certificate is created at container start.
+smtpd_tls_security_level = may
+smtpd_tls_cert_file = /etc/postfix/tls/server.crt
+smtpd_tls_key_file = /etc/postfix/tls/server.key
+smtpd_tls_protocols = >=TLSv1.2
+smtpd_tls_loglevel = 1
+smtpd_tls_received_header = yes
+
+# Set by entrypoint.sh from SMTP_GROUPS
+tls_eecdh_auto_curves = X25519MLKEM768 X25519 prime256v1 secp384r1

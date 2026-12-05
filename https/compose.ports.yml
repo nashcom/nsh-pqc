@@ -1,0 +1,14 @@
+# Optional: publishes ports on the host (for RUN_MODE=host, browsers, host tools).
+# Enable with COMPOSE_FILE=compose.yml:compose.ports.yml in .env
+# or: docker compose -f compose.yml -f compose.ports.yml up
+# Bound to BIND_ADDRESS (default 127.0.0.1, this machine only).
+
+services:
+
+  nginx:
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTPS_PORT:-8443}:8443"
+
+  openssl:
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${OPENSSL_SERVER_PORT:-8444}:8443"

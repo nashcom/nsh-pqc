@@ -1,0 +1,44 @@
+# PQC lab: OpenSSH. Network "pqc-lab", fixed container names, no host ports by default
+# (see compose.ports.yml). Settings come from .env (see .env.example).
+
+networks:
+  default:
+    name: pqc-lab
+    external: true # created once by setup.sh or the scripts: docker network create pqc-lab
+
+# The user key lives in a Docker volume, not in a folder of the host: sshd (StrictModes)
+# refuses authorized_keys on a bind mount from a Windows drive (modes are not real there).
+volumes:
+  ssh-keys:
+
+services:
+
+  sshd:
+    build:
+      context: .
+      args:
+        ALPINE_TAG: ${ALPINE_TAG:-latest}
+    image: nsh-pqc-openssh:latest
+    container_name: sshd-pqc
+    hostname: sshd-pqc
+
+    stop_grace_period: 1s
+    restart: unless-stopped
+
+    volumes:
+      - ssh-keys:/keys:ro
+
+  # Client for the scripts: "docker compose run --rm --name ssh-client-pqc client <command>"
+  client:
+    profiles: ["client"]
+    build:
+      context: .
+      args:
+        ALPINE_TAG: ${ALPINE_TAG:-latest}
+    image: nsh-pqc-openssh:latest
+    container_name: ssh-client-pqc
+    depends_on:
+      - sshd
+    volumes:
+      - ssh-keys:/keys
+    entrypoint: ["/usr/bin/env"]

@@ -1,0 +1,25 @@
+# PQC lab: S/MIME with OpenSSL (cms). Network "pqc-lab", fixed container name, no host ports.
+# Keys and certificates live in the Docker volume smime-pqc-data, never in git.
+# Settings come from .env (see .env.example).
+
+networks:
+  default:
+    name: pqc-lab
+    external: true # created once by setup.sh or the scripts: docker network create pqc-lab
+
+volumes:
+  smime-data:
+    name: smime-pqc-data
+
+services:
+
+  # Runs the openssl commands of the lab. Started by the scripts with "docker compose run".
+  # Root only so the fresh volume is writable: the volume holds lab keys and nothing else.
+  tools:
+    image: ${SMIME_IMAGE:-ghcr.io/nashcom/domino-nrpc-proxy:latest}
+    container_name: smime-pqc
+    user: "0:0"
+    entrypoint: ["sh"]
+    working_dir: /work
+    volumes:
+      - smime-data:/work

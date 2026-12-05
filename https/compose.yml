@@ -1,0 +1,79 @@
+# PQC lab: everything runs on the network "pqc-lab" with fixed container names.
+# No host ports are published by default; add compose.ports.yml (see .env.example).
+# All settings come from .env (see .env.example). Defaults below work without a .env file.
+
+networks:
+  default:
+    name: pqc-lab
+    external: true # created once by setup.sh or the scripts: docker network create pqc-lab
+
+services:
+
+  nginx:
+    image: ${NGINX_IMAGE:-ghcr.io/nashcom/domino-nrpc-proxy:latest}
+    container_name: nginx-pqc
+    hostname: nginx-pqc
+
+    stop_grace_period: 1s
+    restart: unless-stopped
+
+    volumes:
+
+      # The Nash!Com image builds its running config from this template location
+      - ./nginx.conf:/run/config/nginx/nginx.conf:ro
+      - ./tls:/tls:ro
+
+  # openssl s_server with the same certificates. The image only needs OpenSSL 3.5 or later;
+  # its entrypoint is replaced. Second certificate (-dcert) is the ECDSA fallback like in nginx.
+  openssl:
+    image: ${OPENSSL_IMAGE:-ghcr.io/nashcom/domino-nrpc-proxy:latest}
+    container_name: openssl-pqc
+    hostname: openssl-pqc
+
+    stop_grace_period: 1s
+    restart: unless-stopped
+
+    volumes:
+      - ./tls:/tls:ro
+
+    entrypoint: ["openssl", "s_server"]
+    command:
+      - "-accept"
+      - "8443"
+      - "-tls1_3"
+      - "-groups"
+      - "${PQC_GROUP:-X25519MLKEM768}"
+      - "-cert"
+      - "/tls/mldsa65.crt"
+      - "-key"
+      - "/tls/mldsa65.key"
+      - "-dcert"
+      - "/tls/ecdsa384.crt"
+      - "-dkey"
+      - "/tls/ecdsa384.key"
+      - "-www"
+
+  # Test client (openssl s_client, curl) inside the compose network.
+  # Not started by "up"; the scripts use "docker compose run --rm --name client-pqc client <command>".
+  client:
+    profiles: ["client"]
+    image: ${OPENSSL_IMAGE:-ghcr.io/nashcom/domino-nrpc-proxy:latest}
+    container_name: client-pqc
+    depends_on:
+      - nginx
+      - openssl
+    volumes:
+      - ./tls:/tls:ro
+    entrypoint: ["/usr/bin/env"]
+
+  # testssl.sh inside the compose network; image entrypoint is testssl.sh itself,
+  # arguments are given by test_ssl.sh ("docker compose run --rm testssl <options> <host:port>")
+  testssl:
+    profiles: ["client"]
+    image: ${TESTSSL_IMAGE:-drwetter/testssl.sh:3.2}
+    container_name: testssl-pqc
+    depends_on:
+      - nginx
+      - openssl
+    volumes:
+      - ./tls:/tls:ro

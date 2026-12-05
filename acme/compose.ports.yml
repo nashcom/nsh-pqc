@@ -1,0 +1,11 @@
+# Optional: publishes Pebble on the host (ACME directory 14000, management interface 15000).
+# Enable with COMPOSE_FILE=compose.yml:compose.ports.yml in .env
+# or: docker compose -f compose.yml -f compose.ports.yml up
+# Bound to BIND_ADDRESS (default 127.0.0.1, this machine only).
+
+services:
+
+  pebble:
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:14000:14000"
+      - "${BIND_ADDRESS:-127.0.0.1}:15000:15000"

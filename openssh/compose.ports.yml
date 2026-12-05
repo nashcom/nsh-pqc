@@ -1,0 +1,9 @@
+# Optional: publishes sshd on the host.
+# Enable with COMPOSE_FILE=compose.yml:compose.ports.yml in .env
+# or: docker compose -f compose.yml -f compose.ports.yml up
+
+services:
+
+  sshd:
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${SSH_PORT:-2222}:22"

@@ -1,0 +1,9 @@
+# Optional: publishes Postfix on the host.
+# Enable with COMPOSE_FILE=compose.yml:compose.ports.yml in .env
+# or: docker compose -f compose.yml -f compose.ports.yml up
+
+services:
+
+  postfix:
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${SMTP_PORT:-2525}:25"

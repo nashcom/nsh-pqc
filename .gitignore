@@ -1,0 +1,15 @@
+# Private keys and generated certificate material; never commit
+*.key
+*.pem
+tls/
+keys/
+ssh_host_*
+id_mldsa*
+id_ed25519*
+id_rsa*
+
+# lego account and certificate keys (lego_pebble.sh)
+lego-data/
+
+# Local settings (copy .env.example)
+.env

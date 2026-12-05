@@ -1,0 +1,5 @@
+# Generated keys and certificates (create_key_cert.sh); never commit private keys
+tls/
+
+# Local settings (copy .env.example)
+.env

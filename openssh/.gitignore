@@ -1,0 +1,5 @@
+# Generated user keys (create_keys.sh); never commit private keys
+keys/
+
+# Local settings (copy .env.example)
+.env

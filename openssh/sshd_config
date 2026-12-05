@@ -1,0 +1,19 @@
+# Demo sshd: key login only, one user. Algorithms are the OpenSSH defaults on purpose,
+# the client scripts select algorithms with -o options.
+
+Port 22
+
+PermitRootLogin no
+AllowUsers demo
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+
+# The public key is created by create_keys.sh in the shared keys directory
+AuthorizedKeysFile /keys/authorized_keys
+
+LogLevel VERBOSE
+
+# Certificates: a user key signed by this CA may log in, with no entry in authorized_keys.
+# The CA key pair is created by create_keys.sh. The certificate has to name the user (demo).
+TrustedUserCAKeys /keys/ca_mldsa44_ed25519.pub

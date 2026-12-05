@@ -1,0 +1,38 @@
+# PQC lab: SMTP with STARTTLS (Postfix). Network "pqc-lab", fixed container names,
+# no host ports by default (see compose.ports.yml). Settings come from .env (see .env.example).
+
+networks:
+  default:
+    name: pqc-lab
+    external: true # created once by setup.sh or the scripts: docker network create pqc-lab
+
+services:
+
+  postfix:
+    build:
+      context: .
+      args:
+        ALPINE_TAG: ${ALPINE_TAG:-latest}
+    image: nsh-pqc-smtp:latest
+    container_name: postfix-pqc
+    hostname: postfix-pqc
+
+    stop_grace_period: 1s
+    restart: unless-stopped
+
+    environment:
+      SMTP_KEY_TYPE: ${SMTP_KEY_TYPE:-ecdsa}
+      SMTP_GROUPS: ${SMTP_GROUPS:-X25519MLKEM768 X25519 prime256v1 secp384r1}
+
+  # Client for the scripts: "docker compose run --rm --name smtp-client-pqc client <command>"
+  client:
+    profiles: ["client"]
+    build:
+      context: .
+      args:
+        ALPINE_TAG: ${ALPINE_TAG:-latest}
+    image: nsh-pqc-smtp:latest
+    container_name: smtp-client-pqc
+    depends_on:
+      - postfix
+    entrypoint: ["/usr/bin/env"]

@@ -1,0 +1,5 @@
+# lego account and certificate private keys (lego_pebble.sh)
+lego-data/
+
+# Local settings (copy .env.example)
+.env

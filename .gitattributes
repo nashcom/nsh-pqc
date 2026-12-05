@@ -1,0 +1,4 @@
+# Shell scripts, config files and Dockerfiles run on Linux (WSL, containers): always LF,
+# also on a Windows checkout where core.autocrlf would add CRLF and break "#!/bin/sh".
+* text=auto eol=lf
+*.cmd text eol=crlf
