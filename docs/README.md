@@ -10,6 +10,7 @@ the recommendations, and finally the lab.
 | [background.md](background.md) | Why post-quantum, what replaces RSA and elliptic curves, 4 first steps |
 | [two-steps.md](two-steps.md)   | The two steps: key exchange first, then new keys and certificates  |
 | [smime.md](smime.md)           | S/MIME: the hardest case, because most certificates are RSA        |
+| [public-ca.md](public-ca.md)   | Public CAs: why none issue post-quantum certificates yet, the MTC path |
 
 Read `background.md` first if the terms are new, then `two-steps.md`: it explains why the second
 step is so much harder than the first, protocol by protocol.

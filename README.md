@@ -102,7 +102,7 @@ Check the versions of your own software: support depends on the library
 
 | Protocol      | Step 1: key exchange           | Step 2: keys, certificates         | Lab status                      |
 |---------------|--------------------------------|------------------------------------|---------------------------------|
-| TLS, HTTPS    | `X25519MLKEM768` hybrid        | ML-DSA in lab; public: ask CA      | Verified                        |
+| TLS, HTTPS    | `X25519MLKEM768` hybrid        | ML-DSA in lab; public: not yet     | Verified                        |
 | ACME          | As TLS                         | ML-DSA-65 enrollment, test CA      | Verified (test CA)              |
 | OpenSSH       | `mlkem768x25519-sha256`        | ML-DSA hybrid keys, signatures, CA | Verified                        |
 | SMTP STARTTLS | `X25519MLKEM768` hybrid        | Rarely checked                     | Verified                        |
@@ -132,6 +132,9 @@ Recommendations, in this order:
    client, so keep your classic keys, certificates and ACME automation until your CA and your
    clients support the change. Start step 2 as preparation and testing: the `acme` lab uses a test CA to show what changes (a post-quantum
    chain, several certificates per server). When you want to move, ask your CA what it offers.
+   Public CAs do not issue post-quantum certificates yet, and the planned public path
+   (Merkle Tree Certificates) is not in OpenSSL yet: see
+   [docs/public-ca.md](docs/public-ca.md).
 
 6. **S/MIME:** take stock first, see [docs/smime.md](docs/smime.md). Encryption comes before
    signatures, but in the lab OpenSSL 3.5 can sign with ML-DSA and cannot yet encrypt to ML-KEM:

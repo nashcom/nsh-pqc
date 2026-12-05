@@ -1,18 +1,59 @@
 # HTTPS
 
-TLS 1.3 with post-quantum algorithms, in containers on the `pqc-lab` network:
+TLS 1.3 with post-quantum algorithms: a hybrid key exchange and ML-DSA certificates.
 
-- Key exchange: hybrid `X25519MLKEM768`
-- Certificate: ML-DSA-65, with an ECDSA P-384 certificate as fallback for clients without ML-DSA
+## How it works
 
-Two servers use the same certificates: nginx and `openssl s_server`.
+HTTPS is TLS protecting web traffic. In TLS 1.3 the handshake has three parts:
 
-## Purpose
+1. **Offer.** The client lists the key exchange groups it supports (for example `X25519`,
+   `X25519MLKEM768`) and sends a key share for the ones it expects the server to pick. It also
+   lists the signature algorithms it can verify.
+2. **Key exchange.** The server picks one group and answers with its own key share. Both sides
+   now have the same secret. Everything after this is encrypted with a symmetric cipher such as
+   AES-256-GCM, which is not a quantum problem at this key size.
+3. **Authentication.** The server sends its certificate chain and signs the handshake with the
+   key of its certificate. The client checks the chain against its trust store and the name,
+   and checks the signature.
 
-Shows both steps on the protocol most administrators run first. Step 1: the hybrid key exchange
-protects traffic against recording today; you check which group is really negotiated. Step 2: an
-ML-DSA certificate, and why a server still needs a classical certificate for the clients that
-cannot verify it. The servers are tested with `openssl s_client`, `curl` and `testssl.sh`.
+## Where the quantum threat is, and what changes
+
+| Part                  | Classical today | Threat                                 | Post-quantum            |
+|-----------------------|-----------------|----------------------------------------|-------------------------|
+| Key exchange (step 1) | X25519, ECDH    | Recorded traffic decrypted later       | Hybrid `X25519MLKEM768` |
+| Signature (step 2)    | RSA, ECDSA      | Server impersonated (only while valid) | ML-DSA                  |
+
+- **The hybrid** sends an X25519 key share and an ML-KEM-768 key share together and combines
+  both secrets. It is safe if either one holds. It is negotiated: a client that does not offer
+  it gets a classical group, so a software update is enough.
+- **The size grows.** The hybrid adds an ML-KEM-768 key of 1184 bytes to the client key share (1088
+  bytes to the answer of the server) on top of the 32 bytes of X25519, so the first message of
+  the client is larger. An ML-DSA-65 signature is 3309 bytes and its public key 1952, so a
+  certificate chain grows by roughly ten kilobytes.
+- **Certificates need a second one.** The server may only use a signature algorithm the client
+  offered. A client without ML-DSA cannot verify the new certificate, so a server keeps a classical
+  certificate next to it and presents the one that fits.
+
+## What to check in your own environment
+
+1. Which TLS library terminates TLS, and is it OpenSSL 3.5 or later (or a product built on it)?
+2. Does your configuration list the groups (`ssl_ecdh_curve` in nginx, `Groups` in OpenSSL)? If
+   it does, is the hybrid in the list?
+3. Which of your clients really use it? Log the group: nginx has `$ssl_curve`, the lab's log
+   format shows it as `curve=`.
+4. Test from outside: `openssl s_client -groups X25519MLKEM768 -connect host:443`.
+
+## The lab
+
+Two servers, nginx and `openssl s_server`, offer the hybrid key exchange and an ML-DSA-65
+certificate with an ECDSA P-384 fallback. They are checked with `openssl s_client`, curl and
+testssl.sh, and the negotiated group is shown in the output and in the nginx log.
+
+| It shows                                          | It does not show                                                    |
+|---------------------------------------------------|---------------------------------------------------------------------|
+| The hybrid group negotiated, with the real output | A public post-quantum certificate ([why not](../docs/public-ca.md)) |
+| An ML-DSA certificate and a classical fallback    | The ECDSA fallback in a test: it is configured only                 |
+| The same checks with three different tools        | Which browsers and clients support it                               |
 
 ## Quick start
 

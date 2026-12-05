@@ -1,15 +1,58 @@
 # SMTP with STARTTLS
 
-Postfix offering a post-quantum key exchange for STARTTLS, on the `pqc-lab` network.
+A post-quantum key exchange for SMTP with STARTTLS.
 
-## Purpose: why the key exchange and not the certificate
+## How it works
 
-SMTP between servers uses opportunistic TLS: STARTTLS is offered, and the certificate is almost
-never validated. Opportunistic TLS protects against passive interception (recording); an active attacker can still downgrade or impersonate. So the key type of the certificate hardly matters here. The key exchange does:
-it protects the mail in transit against recording today and decryption later, and it works without
-any trust infrastructure. A hybrid group such as `X25519MLKEM768` gives that protection on the
-first connection. (Where certificates are checked, with MTA-STS or DANE, the key type matters
-again. That is not part of this area yet.)
+SMTP between mail servers starts as plain text on port 25:
+
+1. The sending server connects and the receiving server lists what it supports, including
+   `STARTTLS`.
+2. The sender issues `STARTTLS` and both sides run a normal TLS handshake: the same key exchange
+   groups and the same certificates as in HTTPS.
+3. The mail is sent through the encrypted connection.
+
+This is **opportunistic**: if the receiver does not offer STARTTLS, or the handshake fails, mail
+usually goes in plain text anyway, and the sender almost never checks the certificate. That
+protects against someone who only records traffic (passive), but not against someone who removes
+the `STARTTLS` offer or impersonates the server (active). MTA-STS and DANE exist to close that
+gap: they tell senders to require TLS and to verify the certificate.
+
+## Where the quantum threat is, and what changes
+
+| Part                  | Classical today | Threat                            | Post-quantum                |
+|-----------------------|-----------------|-----------------------------------|-----------------------------|
+| Key exchange (step 1) | X25519, ECDH    | Recorded mail decrypted later     | Hybrid `X25519MLKEM768`     |
+| Certificate (step 2)  | RSA, ECDSA      | Only where checked: MTA-STS, DANE | ML-DSA, when a CA offers it |
+
+- **The key exchange is what counts here.** Mail is stored for years, and the connection between
+  servers is often the only encrypted leg. A hybrid group gives protection against recording on
+  the first connection and needs no trust infrastructure. It is negotiated: if the other
+  server does not support it, the connection falls back to a classical group.
+- **The certificate type hardly matters** for a connection that does not check it. With DANE the
+  certificate or key hash is published in DNS, so changing the key means changing the DNS record
+  too.
+- **Both servers have to support it.** A hybrid connection needs the sender and the receiver to
+  offer the group. The sender decides what it offers, so this migrates server by server.
+
+## What to check in your own environment
+
+1. Which mail server and which OpenSSL does it use? The hybrid needs OpenSSL 3.5 or later.
+2. Do the TLS settings of the mail server pin a list of groups? Is the hybrid in it?
+3. What does the mail log say about the connections? The lines depend on the version; the
+   group the client sees (as in this lab) is the reference.
+4. Test from outside: `openssl s_client -starttls smtp -connect host:25 -groups X25519MLKEM768`.
+
+## The lab
+
+A Postfix server offers `X25519MLKEM768` first. A client connects twice, once offering only the
+hybrid and once only a classical group, and shows what each connection negotiated.
+
+| It shows                                      | It does not show                                 |
+|-----------------------------------------------|--------------------------------------------------|
+| The hybrid and the classical group negotiated | Outbound connections of Postfix: only receiving  |
+| What the server offers first                  | MTA-STS and DANE, where certificates are checked |
+|                                               | Domino and other mail servers                    |
 
 ## Quick start
 

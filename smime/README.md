@@ -1,22 +1,59 @@
 # S/MIME
 
-Signed and encrypted e-mail with `openssl cms`, with classic and post-quantum certificates side
-by side. S/MIME is the hardest case of the migration (see [../docs/smime.md](../docs/smime.md)):
-this lab shows why, with real output. The two steps of [the migration](../docs/two-steps.md) are
-kept apart, and every header says which one it belongs to:
+Signing and encrypting e-mail with classic and post-quantum certificates.
 
-| Step | S/MIME function                                | Why it matters                                   |
-|------|------------------------------------------------|--------------------------------------------------|
-| 1    | Encryption: the content key is wrapped         | Urgent: stored mail can be decrypted later       |
-| 2    | Signatures, certificates, CAs                  | New keys and trust; less urgent                  |
+## How it works
 
-## Purpose
+S/MIME is the standard for signing and encrypting individual e-mail messages. It uses the X.509
+certificate of each person, issued by a CA, and the CMS message format (RFC 5652, profiled in
+RFC 8551). The protection stays with the message, not with the connection, for as long as the
+message exists.
 
-S/MIME is persistent message encryption: stored mail stays exposed for as long as it is kept. It
-needs its own migration strategy and is not part of the core scope; this area explores what
-the tools can do today, and where they cannot yet.
+- **Signing.** The sender calculates a hash of the message and signs it with the private key of
+  their certificate. The message carries the certificate. The receiver checks the signature
+  and checks that the certificate chains to a CA they trust.
+- **Encrypting.** The sender encrypts the message with a random key (AES), and then wraps that
+  key once for each recipient with the public key from the recipient's certificate. That
+  needs the certificate of every recipient before sending: from a directory, or from a mail
+  they signed earlier. Today the wrapping uses RSA (or elliptic curve key agreement).
 
-In the lab:
+## Where the quantum threat is, and what changes
+
+| Part                      | Classical today | Threat                         | Post-quantum                |
+|---------------------------|-----------------|--------------------------------|-----------------------------|
+| Wrapping the key (step 1) | RSA, ECDH       | Stored mail opened later       | ML-KEM, in CMS via RFC 9629 |
+| Signature (step 2)        | RSA, ECDSA      | Forged signature (while valid) | ML-DSA                      |
+
+- **Encryption is the urgent part**, and for S/MIME it is also the hard part. Mail is kept for years
+  in mailboxes and archives, so a recording is a stored copy. And unlike TLS, there is no
+  "update the software" shortcut: a post-quantum recipient needs a new key (ML-KEM) and a
+  certificate for it, and the sender needs that certificate.
+- **Two certificates per person.** ML-KEM can only encrypt and ML-DSA can only sign, so where one
+  RSA certificate did both, a post-quantum user has two.
+- **The sizes grow**, see the results below: a signed message is several times larger, and so
+  are certificates and directories.
+- **Everything has to move together.** Mail clients, mobile devices, gateways, archives and DLP
+  all parse CMS, and every receiver needs the new CA. Most deployed certificates are still RSA,
+  and this is why S/MIME is the hardest case (see [../docs/smime.md](../docs/smime.md)). It
+  needs its own migration strategy and is not part of the core scope of this repository.
+
+## What to check in your own environment
+
+1. Who has an S/MIME certificate, from which CA, with which key type and validity?
+2. Do your mail clients, mobile devices, gateways and archives have a date for post-quantum CMS
+   support? Ask the vendors.
+3. Where do mails need to stay readable for years (archive, legal hold)? They come first.
+
+## The lab
+
+`openssl cms` signs and encrypts with a classic RSA certificate and with post-quantum
+certificates side by side. The two steps of [the migration](../docs/two-steps.md) are kept apart,
+and every header says which one it belongs to:
+
+| Step | S/MIME function                        | Why it matters                             |
+|------|----------------------------------------|--------------------------------------------|
+| 1    | Encryption: the content key is wrapped | Urgent: stored mail can be decrypted later |
+| 2    | Signatures, certificates, CAs          | New keys and trust; less urgent            |
 
 1. Setup: two test CAs (RSA and ML-DSA-65) and three certificates for Alice: RSA (signs and
    encrypts), ML-DSA-65 (signs) and ML-KEM-768 (encrypts).
@@ -24,17 +61,13 @@ In the lab:
 3. Step 2: a message is signed with each signing certificate and verified, then changed, then
    verified against the wrong CA.
 
-S/MIME is different from TLS in one point: the post-quantum version of step 1 also needs new keys
-and certificates (ML-KEM), so there is no "software update only" shortcut. A post-quantum
-recipient needs two certificates, one to encrypt to and one to sign with.
-
 Result with OpenSSL 3.5.10:
 
-| Step | Function                | Result                                                  |
-|------|-------------------------|---------------------------------------------------------|
-| 1    | Encrypt, RSA            | Works                                                   |
-| 1    | Encrypt, ML-KEM         | Not possible: `cms` has no KEM recipient (RFC 9629)     |
-| 2    | Sign and verify, RSA    | Works                                                   |
+| Step | Function                | Result                                                    |
+|------|-------------------------|-----------------------------------------------------------|
+| 1    | Encrypt, RSA            | Works                                                     |
+| 1    | Encrypt, ML-KEM         | Not possible: `cms` has no KEM recipient (RFC 9629)       |
+| 2    | Sign and verify, RSA    | Works                                                     |
 | 2    | Sign and verify, ML-DSA | Works with `-md sha512`; message 13156 against 3089 bytes |
 
 ## Quick start

@@ -1,21 +1,69 @@
 # ACME
 
-A post-quantum certificate from a test certificate authority, all the way to a web server:
+Automatic certificates from a certificate authority, with post-quantum keys: from the request to a
+web server that uses the result.
 
-1. lego (ACME client) asks Pebble (a test ACME server) for an ML-DSA-65 certificate.
-2. The whole chain (leaf, intermediate, root) is shown and verified.
-3. nginx serves the certificate under its real name, `pqc.example.com`.
-4. Clients check it against the root of the test CA, with a modern and with an old client.
+## How it works
 
-lego is taken from the Nash!Com image (`/lego`, version 5.9.0 when this was written). Everything
-runs on the `pqc-lab` network.
+ACME (RFC 8555) is the protocol that issues and renews certificates without a person in the loop.
+Let's Encrypt made it common; other CAs and products speak it as well. A client such as certbot or
+LEGO does this for each certificate:
 
-## Purpose
+1. **Account.** The client creates a key pair and registers it with the CA as its account. All
+   later messages to the CA are signed with this account key.
+2. **Order.** The client asks for a certificate for one or more names.
+3. **Challenge.** The CA gives the client something to prove it controls the name: a file on the
+   web server (`HTTP-01`), a DNS record (`DNS-01`) or a TLS handshake (`TLS-ALPN-01`).
+4. **Request.** The client generates a new key for the certificate and sends a certificate
+   signing request (CSR) signed with it.
+5. **Certificate.** The CA signs the certificate, with its own key, and the client installs it. A
+   few weeks or months later the client does the same again: renewal is the same flow.
 
-Step 2 only works at scale if certificates are issued and renewed automatically. This area shows
-ACME producing a post-quantum chain from a test CA, served by nginx, and what an old client sees.
-It is preparation and testing, not a call to switch production: a new key means a new certificate,
-and a new CA has to be trusted by every client. Step 1 comes first.
+## Where the quantum threat is, and what changes
+
+ACME itself carries no secrets that need post-quantum protection: it is a way of getting
+certificates. What changes is in the keys and in the CA:
+
+- **The certificate key** is chosen by the client when it makes the CSR. A post-quantum key, such
+  as ML-DSA, is a parameter of the request (`LEGO_KEY_TYPE`), not a new protocol.
+- **The CA** has to sign with a post-quantum key as well, and the whole chain has to be
+  post-quantum: a post-quantum leaf under a classical intermediate or root is only as strong as the
+  classical link. Which keys a CA accepts and signs with is the CA's decision.
+- **The account key and the signed messages** are, in the protocol as defined, classical (RSA or
+  ECDSA). That is separate from the certificate key, and not what step 2 is about, but it is a
+  place to look.
+- **Automation is what makes step 2 possible at scale.** New keys mean new certificates
+  everywhere, and certificate lifetimes keep getting shorter. The more often certificates renew, the
+  less a change of key type is a project of its own.
+
+## What to check in your own environment
+
+1. Does your CA offer post-quantum keys, and for which certificate types?
+2. Can your ACME client ask for them (for LEGO: `LEGO_KEY_TYPE`)?
+3. Is the whole chain post-quantum, not only the leaf?
+4. Which systems get certificates by ACME, and which do not? The second group will need a plan.
+
+## The lab
+
+LEGO asks Pebble, a small test CA with a post-quantum chain, for an ML-DSA-65 certificate. The
+chain is shown and verified, and nginx serves the certificate under its real name. A modern and an
+old client then check it.
+
+| It shows                                                | It does not show                                       |
+|---------------------------------------------------------|--------------------------------------------------------|
+| An ML-DSA-65 certificate issued through ACME            | A public CA: none issues post-quantum certificates     |
+| The whole chain, leaf, intermediate and root, in ML-DSA | Real validation: Pebble accepts every challenge        |
+| nginx serving it under its real name                    | The algorithm of the ACME account key and its messages |
+| A modern and an old client checking it                  | Production advice: step 1 comes first                  |
+
+This is preparation and testing, not a call to switch production: a new key means a new
+certificate, and a new CA has to be trusted by every client. The public path (Merkle Tree
+Certificates) is not in OpenSSL yet, see [../docs/public-ca.md](../docs/public-ca.md). A test CA is
+the only way to try this flow today. The account key is in `lego-data/accounts` if you want to
+look at it.
+
+LEGO is taken from the Nash!Com image (`/lego`, version 5.9.0 when this was written).
+Everything runs on the `pqc-lab` network.
 
 ## Quick start
 
@@ -43,7 +91,7 @@ The account, the certificate and the keys are written to `lego-data/` (not in gi
   three together.
 - Pebble runs with `PEBBLE_VA_ALWAYS_VALID=1`: it accepts every challenge without connecting
   anywhere, so the name does not have to resolve and the HTTP-01 listener of lego is not tested.
-- lego skips verification of Pebble's own TLS certificate (`LEGO_TLS_SKIP_VERIFY`); Pebble
+- LEGO skips verification of Pebble's own TLS certificate (`LEGO_TLS_SKIP_VERIFY`); Pebble
   uses a test certificate. Pebble's root for trusting issued certificates is at
   `https://localhost:15000/roots/0` when the ports are published; the test scripts fetch it
   inside the network. It is new each time Pebble starts.
@@ -57,17 +105,17 @@ intermediate to `lego-data/certificates/<domain>.crt`; the root comes from Pebbl
 interface. A chain is only post-quantum if every certificate in it is: check the intermediate and
 the root too, not only the leaf.
 
-## nginx with the issued certificate
+## NGINX with the issued certificate
 
 `nginx_lego.sh` starts `nginx-acme-pqc` with the certificate and the key from lego. On the lab
 network it has the alias `pqc.example.com`, so a client verifies the real name in the
 certificate and not a `localhost` stand-in. `test_nginx.sh` then runs three tests inside the
 network, trusting only the root of Pebble:
 
-| Test | Client                                 | Expected result                                  |
-|------|----------------------------------------|--------------------------------------------------|
-| 1    | openssl s_client, hybrid and ML-DSA    | Verification OK, group `X25519MLKEM768`          |
-| 2    | curl                                   | The page with protocol, cipher and group         |
+| Test | Client                                 | Expected result                                        |
+|------|----------------------------------------|--------------------------------------------------------|
+| 1    | openssl s_client, hybrid and ML-DSA    | Verification OK, group `X25519MLKEM768`                |
+| 2    | curl                                   | The page with protocol, cipher and group               |
 | 3    | openssl s_client, ECDSA only           | Handshake fails: the server has no classic certificate |
 
 Test 3 is the point of [step 2](../docs/two-steps.md): a server with only a post-quantum
@@ -83,20 +131,20 @@ anything FAILED. A test that is meant to fail is PASSED when it is refused. The 
 
 Set in `.env` (see `.env.example`); every setting has a default:
 
-| Setting       | Default                                | Meaning                                |
-|---------------|----------------------------------------|----------------------------------------|
-| LEGO_IMAGE    | ghcr.io/nashcom/domino-nrpc-proxy      | Image that provides lego (/lego)       |
-| NGINX_IMAGE   | ghcr.io/nashcom/domino-nrpc-proxy      | Image for nginx                        |
-| LEGO_EMAIL    | pqc@example.com                        | ACME account e-mail address            |
+| Setting       | Default                                | Meaning                                 |
+|---------------|----------------------------------------|-----------------------------------------|
+| LEGO_IMAGE    | ghcr.io/nashcom/domino-nrpc-proxy      | Image that provides lego (/lego)        |
+| NGINX_IMAGE   | ghcr.io/nashcom/domino-nrpc-proxy      | Image for nginx                         |
+| LEGO_EMAIL    | pqc@example.com                        | ACME account e-mail address             |
 | LEGO_DOMAINS  | pqc.example.com                        | Name(s) in the certificate, a real FQDN |
-| LEGO_KEY_TYPE | MLDSA65                                | Key type lego requests                 |
-| COMPOSE_FILE  | compose.yml                            | Add compose.ports.yml to publish ports |
-| BIND_ADDRESS  | 127.0.0.1                              | Address of published ports             |
+| LEGO_KEY_TYPE | MLDSA65                                | Key type lego requests                  |
+| COMPOSE_FILE  | compose.yml                            | Add compose.ports.yml to publish ports  |
+| BIND_ADDRESS  | 127.0.0.1                              | Address of published ports              |
 
 Containers and ports:
 
-| Container       | Role        | Published with compose.ports.yml       |
-|-----------------|-------------|----------------------------------------|
+| Container       | Role        | Published with compose.ports.yml           |
+|-----------------|-------------|--------------------------------------------|
 | pebble-pqc      | ACME server | 14000 (ACME directory), 15000 (management) |
-| lego-pqc        | ACME client | none (started by `lego_pebble.sh`)     |
-| nginx-acme-pqc  | Web server  | none (alias `pqc.example.com`, port 8443) |
+| lego-pqc        | ACME client | none (started by `lego_pebble.sh`)         |
+| nginx-acme-pqc  | Web server  | none (alias `pqc.example.com`, port 8443)  |

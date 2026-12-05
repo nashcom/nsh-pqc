@@ -1,6 +1,64 @@
 # OpenSSH
 
-Post-quantum OpenSSH in containers: an sshd and a client built on Alpine, on the `pqc-lab` network.
+Post-quantum OpenSSH: key exchange, host and user keys, signatures and certificates.
+
+## How it works
+
+When you log in with SSH:
+
+1. **Negotiation.** Client and server list the algorithms they support for the key exchange, the
+   host key, the cipher and the MAC, and agree on one of each.
+2. **Key exchange.** They derive a shared session key. After this the connection is encrypted
+   with a symmetric cipher such as ChaCha20-Poly1305 or AES-GCM.
+3. **Host key.** The server signs the key exchange with its host key. The client compares the
+   key with its `known_hosts` file: the first time you accept it, later changes are a warning.
+4. **User key.** You prove who you are by signing with your private key. The server checks
+   the public key against `authorized_keys`, or against a CA key it trusts, if the key comes with
+   a certificate.
+
+SSH can also sign files (`ssh-keygen -Y sign`, used for git commits and releases) with the same
+kind of key. Unlike TLS, SSH does not need a certificate authority: trust sits in two lists, the
+`known_hosts` of the client and the `authorized_keys` of the server. A CA is an option, for
+many servers and users.
+
+## Where the quantum threat is, and what changes
+
+| Part                     | Classical today     | Threat                           | Post-quantum            |
+|--------------------------|---------------------|----------------------------------|-------------------------|
+| Key exchange (step 1)    | X25519, ECDH        | Recorded session decrypted later | `mlkem768x25519-sha256` |
+| Host, user keys (step 2) | Ed25519, ECDSA, RSA | Forged login (live only)         | ML-DSA hybrid key types |
+
+- **The key exchange** combines ML-KEM-768 and X25519 and hashes both secrets with SHA-256, so
+  it holds if either one holds. With OpenSSH 10 it is the default: an update is enough, and it
+  is negotiated, so older servers still work.
+- **The keys are the part you decide.** A new key type means a new host key or a new user key. You
+  usually control both ends, there is no CA to ask, and old and new keys can sit next to each other,
+  so this is the easiest place to start. The ML-DSA key types are newer than the key exchange:
+  check `ssh -Q key` on your build.
+- **The sizes grow.** An ML-DSA-44 signature is 2420 bytes against 64 for Ed25519, and the keys are
+  larger too. For a login this does not matter; for signing many files it is a cost.
+
+## What to check in your own environment
+
+1. `ssh -V`: OpenSSH 10 or later has the post-quantum key exchange as the default.
+2. `ssh -Q kex` and `ssh -Q key`: what your build supports (the ML-DSA key types are newer).
+3. `ssh -v host`: the line `kex: algorithm:` shows what was really negotiated.
+4. Which other clients and tools connect (jump hosts, backup, automation)? They need the same
+   support before you drop the classic keys.
+
+## The lab
+
+An sshd and a client log in with the post-quantum key exchange, an ML-DSA hybrid host key and
+user key. The same key signs a file, and a CA key signs a user key into a certificate.
+
+| It shows                                                      | It does not show                                 |
+|---------------------------------------------------------------|--------------------------------------------------|
+| The post-quantum key exchange, negotiated and checked         | Other clients: PuTTY, Windows OpenSSH, libraries |
+| An ML-DSA hybrid host key and user key, and a login with them | FIDO (hardware) keys                             |
+| File signatures with `ssh-keygen -Y sign`                     | SSH host certificates (only user certificates)   |
+| User certificates signed by an ML-DSA hybrid CA key           | Production advice: step 1 comes first            |
+
+## Versions
 
 `alpine:latest` has OpenSSH 10.6 with OpenSSL 3.5.10 (Ubuntu is on 10.2). The version this was
 written against reports:
@@ -12,15 +70,10 @@ OpenSSH_10.6p2, OpenSSL 3.5.10 1 Dec 2026
 and lists the key types `ssh-mldsa44-ed25519` and `ssh-mldsa44-ed25519-cert` in `ssh -Q key`.
 Run `./ssh_info.sh` to see what your image supports; that output is the reference, not this text.
 
-## Purpose
+## Step 2 in this lab
 
-Step 1: verify that `ssh` negotiates the post-quantum key exchange `mlkem768x25519-sha256`; with
-OpenSSH 10 this is the default. Step 2: try ML-DSA hybrid host and user keys. SSH is the easiest
-place to start with new keys: you usually control both ends, and SSH uses plain keys with no CA,
-so you can start replacing host and user keys now.
-
-Step 2 also covers signatures: `ssh-keygen -Y sign` signs files (git commits, releases) with the same
-key. `sign_verify.sh` tries it with the ML-DSA hybrid key and shows what is checked and what fails.
+`ssh-keygen -Y sign` signs files (git commits, releases) with the same key. `sign_verify.sh`
+tries it with the ML-DSA hybrid key and shows what is checked and what fails.
 
 SSH certificates are the CA question in its simplest form: a CA key signs a user key, and sshd
 trusts the one CA key (`TrustedUserCAKeys`) instead of a list of keys. `ssh_cert.sh` shows it.
