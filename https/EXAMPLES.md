@@ -58,7 +58,7 @@ Offers one group at a time. The groups in the `ssl_ecdh_curve` list of `nginx.co
 
 ### 4. The ML-DSA certificate and the ECDSA fallback
 
-ML-DSA, the client says it can verify `mldsa65`:
+**ML-DSA**, the client says it can verify `mldsa65`:
 
 ```
 ./client.sh openssl s_client -connect nginx-pqc:8443 -servername localhost -brief -sigalgs mldsa65 -CAfile /tls/mldsa65.crt -verify_hostname localhost < /dev/null
@@ -90,7 +90,7 @@ Shows the key and signature algorithm of the certificate the server sent (ML-DSA
 ./client.sh openssl s_client -connect nginx-pqc:8443 -servername localhost -brief -tls1_2 -CAfile /tls/ecdsa384.crt -verify_hostname localhost < /dev/null
 ```
 
-TLS 1.2 has neither ML-KEM nor ML-DSA. The server still answers, with a classic key exchange and the
+TLS 1.2 has neither **ML-KEM** nor **ML-DSA**. The server still answers, with a classic key exchange and the
 ECDSA certificate. Restricting `ssl_protocols` to TLS 1.3 would stop such clients; that is a
 decision for later in a migration, not for step 1.
 
@@ -145,8 +145,8 @@ and which still arrive with `X25519`.
 ./test_ssl.sh nginx
 ```
 
-A full scan: protocols, ciphers, certificate, vulnerabilities. testssl 3.2 may not name ML-KEM
-groups or ML-DSA correctly yet. Compare what it says with the s_client results above; the
+A full scan: protocols, ciphers, certificate, vulnerabilities. testssl 3.2 may not name **ML-KEM**
+groups or **ML-DSA** correctly yet. Compare what it says with the s_client results above; the
 s_client output is the reference.
 
 ### 13. Selected checks

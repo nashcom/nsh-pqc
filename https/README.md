@@ -31,7 +31,7 @@ HTTPS is TLS protecting web traffic. In TLS 1.3 the handshake has three parts:
   the client is larger. An ML-DSA-65 signature is 3309 bytes and its public key 1952, so a
   certificate chain grows by roughly ten kilobytes.
 - **Certificates need a second one.** The server may only use a signature algorithm the client
-  offered. A client without ML-DSA cannot verify the new certificate, so a server keeps a classical
+  offered. A client without **ML-DSA** cannot verify the new certificate, so a server keeps a classical
   certificate next to it and presents the one that fits.
 
 ## What to check in your own environment
@@ -108,7 +108,7 @@ Both servers listen on 8443 inside their container.
 
 [EXAMPLES.md](EXAMPLES.md) has commands to run against the lab with `openssl s_client`, `curl`
 and `testssl.sh`: what was negotiated, a client without **ML-KEM**, the groups the server accepts,
-the ML-DSA certificate and the ECDSA fallback, and how to see the hybrid in the nginx log.
+the **ML-DSA** certificate and the ECDSA fallback, and how to see the hybrid in the nginx log.
 
 The certificates name `localhost`. In container mode the scripts connect to the container name
 and verify the name `localhost`, so no certificate warnings appear.
@@ -153,13 +153,13 @@ Set in `.env` (copy `.env.example`); every setting has a default:
 - nginx offers `X25519MLKEM768` first in `ssl_ecdh_curve`, then classic groups. The log format
   and the response show `$ssl_protocol`, `$ssl_cipher` and `$ssl_curve`.
 - Both certificates are configured. The server picks by what the client offers: a client that
-  offers `mldsa65` gets the ML-DSA certificate, others get ECDSA. `openssl_client.sh` forces
+  offers `mldsa65` gets the **ML-DSA** certificate, others get ECDSA. `openssl_client.sh` forces
   `mldsa65`, so it does not exercise the fallback.
 - `openssl s_server` uses `-cert` for ML-DSA and `-dcert` for the ECDSA certificate.
 
 ## Limits and open points
 
-- Verified: `s_server` accepts `-dcert` together with an ML-DSA primary certificate, and both
+- Verified: `s_server` accepts `-dcert` together with an **ML-DSA** primary certificate, and both
   servers negotiate `X25519MLKEM768` with an ML-DSA-65 certificate. testssl.sh (`test_ssl.sh`) is a tool
   for you to run and read: its output is not checked by `run.sh`, and testssl 3.2 may not name the
   post-quantum groups and certificates. Check `docker logs openssl-pqc` if a server does not start.

@@ -137,7 +137,7 @@ Recommendations, in this order:
    [docs/public-ca.md](docs/public-ca.md).
 
 6. **S/MIME:** take stock first, see [docs/smime.md](docs/smime.md). Encryption comes before
-   signatures, but in the lab OpenSSL 3.5 can sign with ML-DSA and cannot yet encrypt to ML-KEM:
+   signatures, but in the lab OpenSSL 3.5 can sign with **ML-DSA** and cannot yet encrypt to **ML-KEM**:
    expect this to be the slowest part.
 
 7. **Take stock of all RSA and elliptic curve keys.** Key exchange first, signatures next.
@@ -180,7 +180,7 @@ The shell scripts share a few helper functions (the headers, the network, the Op
 The labs use the Nash!Com image `ghcr.io/nashcom/domino-nrpc-proxy`
 ([source and Dockerfile](https://github.com/nashcom/domino-nrpc-proxy), by [Nash!Com](https://github.com/nashcom))
 wherever they need a recent crypto stack. It is Alpine based and tracks upstream releases closely,
-so new algorithms such as ML-KEM and ML-DSA are available as soon as the libraries ship them.
+so new algorithms such as **ML-KEM** and **ML-DSA** are available as soon as the libraries ship them.
 The image is built for the Domino NRPC SNI proxy, which is its main purpose. It also ships a current
 **NGINX**, OpenSSL, curl and **LEGO**, and these are what the labs use.
 

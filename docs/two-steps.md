@@ -58,11 +58,11 @@ In more detail:
 A post-quantum certificate does not work for a client that does not know the algorithm. So a
 server that wants to serve both old and new clients needs multiple certificates, one per key
 type, and picks one by what the client says it supports (the signature algorithms in the TLS
-handshake). The [https](../https) area does exactly that: ML-DSA and ECDSA side by side.
+handshake). The [https](../https) area does exactly that: **ML-DSA** and ECDSA side by side.
 
 ### The whole chain counts
 
-A certificate is only as post-quantum as the chain behind it. A leaf signed with ML-DSA under a
+A certificate is only as post-quantum as the chain behind it. A leaf signed with **ML-DSA** under a
 classic intermediate or root is still anchored in classic cryptography: the weakest link decides.
 The [acme](../acme) area prints the whole chain (leaf, intermediate, root) for that reason.
 

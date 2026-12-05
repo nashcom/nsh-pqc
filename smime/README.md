@@ -5,8 +5,8 @@ Signing and encrypting e-mail with classic and post-quantum certificates.
 ## How it works
 
 S/MIME is the standard for signing and encrypting individual e-mail messages. It uses the X.509
-certificate of each person, issued by a CA, and the CMS message format (RFC 5652, profiled in
-RFC 8551). The protection stays with the message, not with the connection, for as long as the
+certificate of each person, issued by a CA, and the CMS message format (**RFC 5652**, profiled in
+**RFC 8551**). The protection stays with the message, not with the connection, for as long as the
 message exists.
 
 - **Signing.** The sender calculates a hash of the message and signs it with the private key of
@@ -34,7 +34,7 @@ message exists.
   are certificates and directories.
 - **Everything has to move together.** Mail clients, mobile devices, gateways, archives and DLP
   all parse CMS, and every receiver needs the new CA. Most deployed certificates are still RSA,
-  and this is why S/MIME is the hardest case (see [../docs/smime.md](../docs/smime.md)). It
+  and this is why S/MIME is the most complex case (see [../docs/smime.md](../docs/smime.md)). It
   needs its own migration strategy and is not part of the core scope of this repository.
 
 ## What to check in your own environment
@@ -57,7 +57,7 @@ and every header says which one it belongs to:
 
 1. Setup: two test CAs (RSA and ML-DSA-65) and three certificates for Alice: RSA (signs and
    encrypts), ML-DSA-65 (signs) and ML-KEM-768 (encrypts).
-2. Step 1: a message is encrypted to the RSA and to the ML-KEM certificate and decrypted.
+2. Step 1: a message is encrypted to the RSA and to the **ML-KEM** certificate and decrypted.
 3. Step 2: a message is signed with each signing certificate and verified, then changed, then
    verified against the wrong CA.
 
@@ -89,7 +89,7 @@ Result with **OpenSSL 3.5.10**:
 
 Every test prints `[ PASSED ]` or `[ FAILED ]`, and `./run.sh` ends with a summary and exits with 1 if
 anything FAILED. A test that is meant to fail (a changed message, the wrong CA) is PASSED when it is
-refused. The ML-KEM encryption is a known limit of OpenSSL 3.5, checked as a test that is expected
+refused. The **ML-KEM** encryption is a known limit of OpenSSL 3.5, checked as a test that is expected
 to fail: PASSED today, and FAILED on the day a newer OpenSSL can do it, as the signal to update
 the docs. The helpers are in [testlib.sh](../testlib.sh).
 

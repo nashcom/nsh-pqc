@@ -5,7 +5,7 @@ web server that uses the result.
 
 ## How it works
 
-ACME (RFC 8555) is the protocol that issues and renews certificates without a person in the loop.
+ACME (**RFC 8555**) is the protocol that issues and renews certificates without a person in the loop.
 Let's Encrypt made it common; other CAs and products speak it as well. A client such as certbot or
 **LEGO** does this for each certificate:
 
@@ -95,7 +95,7 @@ The account, the certificate and the keys are written to `lego-data/` (not in gi
   uses a test certificate. Pebble's root for trusting issued certificates is at
   `https://localhost:15000/roots/0` when the ports are published; the test scripts fetch it
   inside the network. It is new each time Pebble starts.
-- Whether the issued certificate really uses ML-DSA depends on Pebble: `show_chain.sh` shows it.
+- Whether the issued certificate really uses **ML-DSA** depends on Pebble: `show_chain.sh` shows it.
 
 ## The chain
 

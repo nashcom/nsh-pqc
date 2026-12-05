@@ -41,14 +41,14 @@ many servers and users.
 ## What to check in your own environment
 
 1. `ssh -V`: OpenSSH 10 or later has the post-quantum key exchange as the default.
-2. `ssh -Q kex` and `ssh -Q key`: what your build supports (the ML-DSA key types are newer).
+2. `ssh -Q kex` and `ssh -Q key`: what your build supports (the **ML-DSA** key types are newer).
 3. `ssh -v host`: the line `kex: algorithm:` shows what was really negotiated.
 4. Which other clients and tools connect (jump hosts, backup, automation)? They need the same
    support before you drop the classic keys.
 
 ## The lab
 
-An sshd and a client log in with the post-quantum key exchange, an ML-DSA hybrid host key and
+An sshd and a client log in with the post-quantum key exchange, an **ML-DSA** hybrid host key and
 user key. The same key signs a file, and a CA key signs a user key into a certificate.
 
 | It shows                                                      | It does not show                                 |
@@ -73,7 +73,7 @@ Run `./ssh_info.sh` to see what your image supports; that output is the referenc
 ## Step 2 in this lab
 
 `ssh-keygen -Y sign` signs files (git commits, releases) with the same key. `sign_verify.sh`
-tries it with the ML-DSA hybrid key and shows what is checked and what fails.
+tries it with the **ML-DSA** hybrid key and shows what is checked and what fails.
 
 SSH certificates are the CA question in its simplest form: a CA key signs a user key, and sshd
 trusts the one CA key (`TrustedUserCAKeys`) instead of a list of keys. `ssh_cert.sh` shows it.
