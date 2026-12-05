@@ -68,3 +68,51 @@ and the prerequisite (porting SSL_CREDENTIAL from BoringSSL, issue 32231) is ope
 
 S/MIME is ahead of TLS here: ML-DSA has been allowed in S/MIME certificates since
 August 2025, and the [smime](../smime) area tests what OpenSSL can do with it.
+
+## Test it yourself on a public host
+
+A public CA has to reach your server from the internet to check that the domain is yours, so this
+cannot run in the container labs (the [acme](../acme) area uses **Pebble** for that reason).
+You need:
+
+| What you need                       | Notes                                                         |
+|:------------------------------------|:--------------------------------------------------------------|
+| A public host name                  | A real FQDN that points to the machine, here `example.com`    |
+| Port 80 reachable from the internet | For the HTTP-01 check; LEGO listens on it while it runs       |
+| A LEGO binary                       | Recent release: `./lego --version`                            |
+| An account at the CA                | GTS needs EAB credentials (a key ID and an HMAC key)          |
+
+The EAB key ID and HMAC key are secrets. Keep them in your shell or a password manager, never in
+a file of this repository.
+
+```bash
+export LEGO_SERVER=googletrust
+export LEGO_PATH=$(pwd)/lego-google
+export LEGO_EMAIL="you@example.com"
+export LEGO_DOMAINS="example.com"
+
+export LEGO_ACCEPT_TOS=true
+export LEGO_HTTP=true
+export LEGO_KEY_TYPE=EC256
+
+export LEGO_EAB=true
+export LEGO_EAB_KID="<key id from the CA>"
+export LEGO_EAB_HMAC="<HMAC key from the CA>"
+
+export LEGO_LOG_LEVEL=debug
+
+./lego run
+```
+
+Run it first as shown, with the classic certificate key (`EC256`), to prove that account, domain and
+port 80 work. Then change `LEGO_KEY_TYPE` to `MLDSA65` and run it again.
+The table above says what was tested and when.
+
+What to look for in the debug output:
+
+- The account is registered, and which key type LEGO used for it.
+- The HTTP-01 challenge is validated for the host name.
+- The certificate is issued, or the CA names the reason it refuses the key type.
+
+Afterwards, check the chain with `openssl x509 -in lego-google/certificates/example.com.crt -noout -text`.
+
