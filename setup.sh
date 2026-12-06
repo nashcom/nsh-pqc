@@ -9,6 +9,7 @@ cd "$(dirname "$0")" || exit 1
 
 AREAS="https acme smtp openssh smime"
 RC=0
+RUN_START=$(date +%s)
 
 # Show the full image build output (set BUILDKIT_PROGRESS=auto for the compact view)
 export BUILDKIT_PROGRESS="${BUILDKIT_PROGRESS:-plain}"
@@ -133,6 +134,8 @@ case " $AREAS " in
 esac
 
 sh ./about.sh $AREAS || RC=1
+
+print_runtime $(( $(date +%s) - RUN_START ))
 
 if [ "$RC" = "0" ]
 then

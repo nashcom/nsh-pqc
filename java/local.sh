@@ -9,6 +9,7 @@
 # RESULTS.md is never written: this is the result of your machine, not of the lab.
 . "$(dirname "$0")/env.sh"
 
+RUN_START=$(date +%s)
 LOCAL_SERVER="nginx-java-local-pqc"
 LOCAL_PORT_BOTH="${LOCAL_PORT_BOTH:-38443}"
 LOCAL_PORT_HYBRID="${LOCAL_PORT_HYBRID:-38444}"
@@ -129,6 +130,8 @@ else
   echo "No result row: the checks above say what failed."
 fi
 echo
+
+print_runtime $(( $(date +%s) - RUN_START ))
 
 rm -f "$LOCAL_RESULT" "$ROW_FILE"
 exit $RC

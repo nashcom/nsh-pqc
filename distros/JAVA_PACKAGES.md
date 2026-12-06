@@ -1,6 +1,8 @@
 # Distributions: OpenJDK packages
 
-Run on 2026-12-06 11:10 UTC. Distributions: rhel10 ubuntu2604 sles16 leap16 alpine rocky10 alma10 centos10 fedora debian13 photon5 oracle10 amazon2023 azure3 kali wolfi
+Run on 2026-12-06 12:01 UTC. Distributions: rhel10 ubuntu2604 sles16 leap16 alpine rocky10 alma10 centos10 fedora debian13 photon5 oracle10 amazon2023 azure3 kali wolfi
+
+Completed in 3 minutes and 56 seconds
 
 All 32 tests passed
 

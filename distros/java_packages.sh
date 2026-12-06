@@ -9,6 +9,7 @@
 REPORT=""
 [ -z "$*" ] && [ -z "$DISTROS" ] && REPORT="1"
 
+RUN_START=$(date +%s)
 IDS="$*"
 [ -z "$IDS" ] && IDS="${DISTROS:-$(distro_ids | tr '\n' ' ')}"
 
@@ -52,6 +53,8 @@ write_report()
     echo "# Distributions: OpenJDK packages"
     echo
     echo "Run on $(date -u "+%Y-%m-%d %H:%M") UTC. Distributions: $(echo $IDS)"
+    echo
+    print_runtime $(( $(date +%s) - RUN_START )) | head -n 1
     echo
     echo "$REPORT_TOTAL"
     echo
@@ -128,6 +131,8 @@ else
 fi
 echo
 
+
+print_runtime $(( $(date +%s) - RUN_START ))
 
 rm -f "$JAVA_PACKAGES"
 exit $RC
