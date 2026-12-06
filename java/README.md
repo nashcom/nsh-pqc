@@ -3,18 +3,27 @@
 Java programs often bring their own runtime and their own crypto providers, so an operating system
 with a current **OpenSSL** does not make a Java application post-quantum ready. The runtime decides.
 
-## For a Domino administrator: the short version
+## Is Java ready? The short version
+
+| Step                                           | What a Java client can do today                                                                                            |
+|:-----------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------|
+| Step 1: hybrid key exchange (`X25519MLKEM768`) | Yes in OpenJDK 25.0.5.1 and IBM Semeru 17, 21, 25 and 27. No in OpenJDK 21 and 17, and no in the Java of Domino 14.5.1 FP1 |
+| Step 2: ML-DSA certificates in TLS             | No, in none of the 43 runtimes tested (the TLS of the JDK itself)                                                          |
+
+Step 1 protects recorded traffic from being decrypted later and is the urgent one. Step 2 can wait.
+
+## For a Domino administrator
 
 | Java                                                     | Hybrid TLS key exchange (`X25519MLKEM768`) |
-| Java                                                     | Hybrid TLS key exchange (`X25519MLKEM768`) |
-| Java in the Domino 14.5.1 FP1 container (Semeru 21.0.11) | No, default and forced                     |
 |:---------------------------------------------------------|:-------------------------------------------|
+| Java in the Domino 14.5.1 FP1 container (Semeru 21.0.11) | No, default and forced                     |
 | IBM Semeru 21.0.13 (a newer JVM)                         | Yes, by default                            |
+
 - The Java that Domino ships decides what Domino's own Java code can do, not the OpenSSL of the operating system.
 - The answer is tied to the exact JVM version. A newer Semeru JVM has the hybrid group, so a Domino release or
   fix pack that brings a newer JVM can change the row. Domino 14.5.1 FP2 is the next one to measure
   (`./run.sh domino`).
-- ML-DSA certificates in Java TLS: not offered by any Java tested. The ML-KEM and ML-DSA classes exist in the Java API.
+- The ML-KEM and ML-DSA classes exist in the Java API, so a program can use them directly; only TLS does not use them yet.
 - Everything below this section is the comparison: other Semeru versions, the OpenJDK of the Linux distributions, and
   what the vendors say about backports. You do not need it to read the Domino row.
 

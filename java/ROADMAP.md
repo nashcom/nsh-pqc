@@ -10,30 +10,33 @@ pages named in the row were searched and say nothing about it, not that the vend
 
 ## Overview
 
-| Source                      | Hybrid key exchange in TLS (step 1)         | ML-KEM and ML-DSA in the API                 | Statement found |
-|:----------------------------|:--------------------------------------------|:---------------------------------------------|:----------------|
-| **OpenJDK** (upstream)      | JDK 27 (JEP 527)                            | JDK 24 (JEP 496, JEP 497)                    | Yes             |
-| **Oracle JDK**              | JDK 25: Oct 2026, JDK 21 and 17: H1 2027    | JDK 21 and 17: Oct 2026                      | Yes             |
-| **IBM Semeru**              | No statement found                          | No statement found for the open editions     | No              |
-| **Red Hat** (RHEL, UBI)     | No statement found                          | No statement found                           | No              |
-| **Ubuntu, SUSE and others** | No statement found                          | No statement found                           | No              |
+| Source                      | Hybrid key exchange in TLS (step 1)      | ML-KEM and ML-DSA in the API             | Statement found |
+|:----------------------------|:-----------------------------------------|:-----------------------------------------|:----------------|
+| **OpenJDK** (upstream)      | JDK 27 (JEP 527)                         | JDK 24 (JEP 496, JEP 497)                | Yes             |
+| **Oracle JDK**              | JDK 25: Oct 2026, JDK 21 and 17: H1 2027 | JDK 21 and 17: Oct 2026                  | Yes             |
+| **IBM Semeru**              | No statement found                       | No statement found for the open editions | No              |
+| **Red Hat** (RHEL, UBI)     | No statement found                       | No statement found                       | No              |
+| **Ubuntu, SUSE and others** | No statement found                       | No statement found                       | No              |
 
 ## OpenJDK: the upstream
 
 OpenJDK is the common source of all the runtimes in the lab. The features arrive in new releases first:
 
-| Feature                                        | First in | Source                                       |
-|:-----------------------------------------------|:---------|:---------------------------------------------|
-| Key encapsulation API (`javax.crypto.KEM`)     | JDK 21   | [JEP 452](https://openjdk.org/jeps/452)      |
-| ML-KEM                                         | JDK 24   | [JEP 496](https://openjdk.org/jeps/496)      |
-| ML-DSA                                         | JDK 24   | [JEP 497](https://openjdk.org/jeps/497)      |
-| Hybrid key exchange for TLS 1.3                | JDK 27   | [JEP 527](https://openjdk.org/jeps/527)      |
+| Feature                                        | First in | Source                                  |
+|:-----------------------------------------------|:---------|:----------------------------------------|
+| Key encapsulation API (`javax.crypto.KEM`)     | JDK 21   | [JEP 452](https://openjdk.org/jeps/452) |
+| ML-KEM                                         | JDK 24   | [JEP 496](https://openjdk.org/jeps/496) |
+| ML-DSA                                         | JDK 24   | [JEP 497](https://openjdk.org/jeps/497) |
+| Hybrid key exchange for TLS 1.3                | JDK 27   | [JEP 527](https://openjdk.org/jeps/527) |
+| ML-DSA signature schemes in TLS (certificates) | none     | no JEP found, 2026-12-06                |
 
 - **JEP 527** adds the hybrid groups `X25519MLKEM768`, `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`.
   `X25519MLKEM768` is on by default and comes first in the list. The other two are not on by default.
   Applications that use the `javax.net.ssl` classes get it without a code change
   ([inside.java: JEP 527](https://inside.java/2026/02/17/tls-post-quantum-hybrid-key-exchange/)).
-- **ML-DSA in TLS** is not part of JEP 527. The lab measures it separately; no vendor statement about it was found.
+- **ML-DSA in TLS** (ML-DSA certificates, signature schemes in the handshake) is not part of JEP 527. No JEP and no
+  vendor statement about it was found (2026-12-06; the JDK mailing lists and open JEP drafts were not searched, so this
+  means "none found", not "none planned"). The lab measures it separately: it is `-` on all 43 runtimes.
 - The KEM API of JDK 21 was later added to Java SE 17 in a maintenance release
   ([Oracle's post](https://blogs.oracle.com/java/post-quantum-cryptography-in-long-term-support-jdk-releases)).
 
@@ -44,10 +47,11 @@ Oracle published a plan to bring the features to its supported long-term support
 6 August 2026, based on the July 2026 update of the
 [Java Crypto Roadmap](https://www.java.com/cryptoroadmap)):
 
-| Capability                               | First in | JDK 25   | JDK 21 and 17 | JDK 11 and 8 |
-|:-----------------------------------------|:---------|:---------|:--------------|:-------------|
-| ML-KEM (JEP 496) and ML-DSA (JEP 497)    | JDK 24   | Included | Oct 2026      | H2 2027      |
-| Hybrid key exchange for TLS 1.3 (JEP 527) | JDK 27   | Oct 2026 | H1 2027       | H2 2027      |
+| Capability                                     | First in | JDK 25                   |
+|:-----------------------------------------------|:---------|:-------------------------|
+| ML-KEM (JEP 496) and ML-DSA (JEP 497)          | JDK 24   | Included                 |
+| Hybrid key exchange for TLS 1.3 (JEP 527)      | JDK 27   | Oct 2026                 |
+| ML-DSA signature schemes in TLS (certificates) | none     | no JEP found, 2026-12-06 |
 
 - "Oct 2026" is the Critical Patch Update of that month. Oracle calls the dates expected, not promised.
 - Oracle says applications that use Java's TLS stack get the benefit by updating and by configuration changes,
