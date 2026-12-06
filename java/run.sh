@@ -159,7 +159,14 @@ run_all()
 
   print_header "The server's view" \
     "What happens: the log of the test server. Every request line shows the protocol, the" \
-    "cipher and the curve (group) the server negotiated, and the port tells which scenario it was."
+    "cipher and the curve (group) the server negotiated, and the port tells which scenario it was." \
+    "Errors of nginx itself (a key it cannot read, a crashed worker) are shown first, with the state of the container."
+  docker ps -a --filter "name=$SERVER_NAME" --format "table {{.Names}}\t{{.Status}}"
+  echo
+  echo "nginx errors:"
+  docker logs "$SERVER_NAME" 2>&1 | grep -E '\[(emerg|alert|crit|error)\]' | tail -n 20
+  echo
+  echo "requests:"
   docker logs "$SERVER_NAME" 2>&1 | grep 'port=' | tail -n 60
 }
 
