@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Java lab: which post-quantum features do Java runtimes offer? Real TLS handshakes against the NGINX
 # of the lab and the crypto API of every runtime.
 # Usage: run.sh              all runtimes; writes RESULTS.md (date and time, totals, table)
@@ -113,6 +113,8 @@ write_report()
     echo
     echo "Run on $(date -u "+%Y-%m-%d %H:%M") UTC. Runtimes: $(echo $IDS)"
     echo
+    print_runtime | head -n 1
+    echo
     echo "$REPORT_TOTAL"
     echo
     print_tables
@@ -180,6 +182,9 @@ else
   print_tables
   echo "RESULTS.md is written only by a run of all runtimes: ./run.sh"
 fi
+echo
+
+print_runtime
 echo
 
 rm -f "$JAVA_RESULTS"

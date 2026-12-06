@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # Distributions lab: which OpenSSL and OpenSSH do the distributions ship, and what do they offer?
 # Usage: run.sh              all distributions; writes RESULTS.md (date and time, totals, table)
 #        run.sh ID [ID ...]  only these (ids: see env.sh); RESULTS.md is not touched, because
@@ -95,6 +95,8 @@ write_report()
     echo
     echo "Run on $(date -u "+%Y-%m-%d %H:%M") UTC. Distributions: $(echo $IDS)"
     echo
+    print_runtime | head -n 1
+    echo
     echo "$REPORT_TOTAL"
     echo
     versions_table
@@ -134,6 +136,9 @@ else
   echo
   echo "RESULTS.md is written only by a run of all distributions: ./run.sh"
 fi
+echo
+
+print_runtime
 echo
 
 rm -f "$DISTROS_VERSIONS"

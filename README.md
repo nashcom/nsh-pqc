@@ -12,6 +12,9 @@
 >   when you can switch.
 > - **S/MIME** is a separate case: with OpenSSL 3.5 you can sign with **ML-DSA**, but not yet encrypt
 >   to ML-KEM.
+> - **Be ready, do not wait for every client:** offer the new algorithms next to the classic ones. Java clients
+>   cannot use the hybrid group everywhere yet and cannot use ML-DSA in TLS at all, so requiring them has to wait;
+>   being ready does not.
 > - **Try it:** `./setup.sh`, then `cd https && ./run.sh`. Everything runs in containers.
 
 ## Why this repository exists
@@ -100,13 +103,14 @@ Where the protocols stand, as seen in this lab (December 2026), and what to do f
 Check the versions of your own software: support depends on the library
 (OpenSSL 3.5 or later, OpenSSH 10 or later) and on the product built on it.
 
-| Protocol      | Step 1: key exchange           | Step 2: keys, certificates         | Lab status                      |
-|:--------------|:-------------------------------|:-----------------------------------|:--------------------------------|
-| TLS, HTTPS    | `X25519MLKEM768` hybrid        | ML-DSA in lab; public: not yet     | Verified                        |
-| ACME          | As TLS                         | ML-DSA-65 enrollment, test CA      | Verified (test CA)              |
-| OpenSSH       | `mlkem768x25519-sha256`        | ML-DSA hybrid keys, signatures, CA | Verified                        |
-| SMTP STARTTLS | `X25519MLKEM768` hybrid        | Rarely checked                     | Verified                        |
-| S/MIME        | ML-KEM: not in OpenSSL 3.5 cms | ML-DSA signing works; mostly RSA   | Step 2 verified, step 1 blocked |
+| Protocol          | Step 1: key exchange                                                          | Step 2: keys, certificates         | Lab status                      |
+|:------------------|:------------------------------------------------------------------------------|:-----------------------------------|:--------------------------------|
+| TLS, HTTPS        | `X25519MLKEM768` hybrid                                                       | ML-DSA in lab; public: not yet     | Verified                        |
+| ACME              | As TLS                                                                        | ML-DSA-65 enrollment, test CA      | Verified (test CA)              |
+| OpenSSH           | `mlkem768x25519-sha256`                                                       | ML-DSA hybrid keys, signatures, CA | Verified                        |
+| SMTP STARTTLS     | `X25519MLKEM768` hybrid                                                       | Rarely checked                     | Verified                        |
+| S/MIME            | ML-KEM: not in OpenSSL 3.5 cms                                                | ML-DSA signing works; mostly RSA   | Step 2 verified, step 1 blocked |
+| Java (TLS client) | `X25519MLKEM768` in OpenJDK 25.0.5.1 and Semeru; not yet in OpenJDK 21 and 17 | ML-DSA in TLS: in no Java tested   | Verified, see [java](java)      |
 
 Recommendations, in this order:
 
@@ -140,7 +144,14 @@ Recommendations, in this order:
    signatures, but in the lab OpenSSL 3.5 can sign with **ML-DSA** and cannot yet encrypt to **ML-KEM**:
    expect this to be the slowest part.
 
-7. **Take stock of all RSA and elliptic curve keys.** Key exchange first, signatures next.
+7. **Be ready before your clients are.** Not every client can use the new algorithms yet. Java is the example:
+   OpenJDK 21 and 17 and the Java of Domino 14.5.1 FP1 have no hybrid key exchange, and no Java tested can use an
+   ML-DSA certificate in TLS. That is no reason to wait. Make your own servers and products able to offer the new
+   algorithms, and keep the classic ones beside them: clients that can use the new ones do, and the others keep
+   working. Requiring them comes later, and the slowest client sets the date. The [java](java) area shows what to
+   expect from Java.
+
+8. **Take stock of all RSA and elliptic curve keys.** Key exchange first, signatures next.
 
 "Verified" means the lab was run by the author and works as described.
 "Background only" means there is no lab yet: do not take that description as a measured result.

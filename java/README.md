@@ -129,6 +129,24 @@ The server reports the negotiated group, so a `Yes` is not only the client's wor
 - **ML-DSA in TLS is not offered by any Java tested**, on any version, so certificates with ML-DSA cannot be used by
   Java clients today.
 
+## What this means for the rollout
+
+Being ready means not being the blocker: the server side can offer the new algorithms, and the Java clients decide
+when they can be required.
+
+| Server setup (the lab's test server)                    | What happens with a Java client                                                                                                                                            |
+|:--------------------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Hybrid group offered next to classic groups (port 8443) | Works for every Java. It uses the hybrid group in OpenJDK 25.0.5.1 and Semeru, and falls back to a classic group in OpenJDK 21 and 17 and in the Java of Domino 14.5.1 FP1 |
+| Hybrid group required (port 8444)                       | Fails for OpenJDK 21 and 17 and for the Java of Domino 14.5.1 FP1; works for the Java that has the group                                                                   |
+| Only an ML-DSA certificate (port 8445)                  | Fails for every Java tested (all 43 runtimes): `handshake_failure`                                                                                                         |
+
+- **Step 1 can be rolled out today, but not enforced** for Java clients on OpenJDK 21 and 17. Oracle plans the group for these
+  lines in the first half of 2027 (see the roadmap below).
+- **Step 2 cannot be enforced** while Java has no ML-DSA in TLS. The way to roll it out is a server with two certificates,
+  ECDSA and ML-DSA, so that a Java client keeps working with the classic one.
+- **The date from which a server can require the new algorithms is set by the slowest client.** For Java that is the backport to
+  the 21 and 17 lines for step 1, and a step 2 that no vendor has announced.
+
 ## Measured against the vendor plans
 
 The plans are in [ROADMAP.md](ROADMAP.md). The one with dates is Oracle's (blog of 2026-08-06):

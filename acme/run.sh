@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # ACME lab: a post-quantum certificate from a test ACME server, served by nginx.
 # Each script prints its own header; run.sh adds a header only for what it does itself.
 # At the end a summary lists the result of every test (see testlib.sh).
@@ -23,6 +23,8 @@ run_all()
 
 run_with_summary run_all
 RC=$?
+
+print_runtime
 
 print_header "Done. Stop with: ./run.sh down"
 exit $RC

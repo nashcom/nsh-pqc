@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # S/MIME lab: signing and encryption with RSA and post-quantum certificates, using openssl cms.
 # Each script prints its own header; run.sh adds a header only for what it does itself.
 # At the end a summary lists the result of every test (see testlib.sh).
@@ -24,6 +24,8 @@ run_all()
 
 run_with_summary run_all
 RC=$?
+
+print_runtime
 
 print_header "Done. Remove the keys with: ./run.sh down"
 exit $RC

@@ -113,3 +113,26 @@ make_table()
   ' "$1"
 }
 
+
+
+# print_runtime [SECONDS]: "Completed in 1 hour, 12 minutes and 5 seconds" and an empty line (the standard routine
+# of the Nash!Com images). Without an argument it uses the bash variable $SECONDS: only for scripts that run under bash
+# (the run.sh scripts, started as ./run.sh). A script under plain sh (dash has no SECONDS) passes the seconds as an argument.
+print_runtime()
+{
+  local total hours minutes seconds h m s
+
+  total="${1:-$SECONDS}"
+  hours=$((total / 3600))
+  seconds=$((total % 3600))
+  minutes=$((seconds / 60))
+  seconds=$((seconds % 60))
+  h=""; m=""; s=""
+  if [ ! $hours = "1" ] ; then h="s"; fi
+  if [ ! $minutes = "1" ] ; then m="s"; fi
+  if [ ! $seconds = "1" ] ; then s="s"; fi
+  if [ ! $hours = 0 ] ; then echo "Completed in $hours hour$h, $minutes minute$m and $seconds second$s"
+  elif [ ! $minutes = 0 ] ; then echo "Completed in $minutes minute$m and $seconds second$s"
+  else echo "Completed in $seconds second$s"; fi
+  echo
+}
