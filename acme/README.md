@@ -82,6 +82,12 @@ Everything runs on the `pqc-lab` network.
 
 The account, the certificate and the keys are written to `lego-data/` (not in git).
 
+LEGO runs with your user and group id, so the files in `lego-data/` belong to you, and `lego-data/` must
+be writable for you. If it belongs to someone else (a failed run as root, say), `lego_pebble.sh` says so
+and shows the `chown` that fixes it. After a successful run the certificate, its key and
+`lego-data/certificates` are made readable for everybody, because nginx in its container runs as another
+user and has to read the key. The account key stays private. These are throwaway test keys.
+
 ## What to know
 
 - ACME uses real FQDNs, never localhost. `example.com` is reserved for documentation, so it is

@@ -73,6 +73,14 @@ docker compose up -d
 
 - `create_key_cert.sh` generates the keys and certificates in `tls/` (not in git). It runs OpenSSL in a
   throwaway container of the Nash!Com image, so the only thing needed on the host is Docker.
+  The certificates are valid for 365 days. Run the script again to make new keys and certificates, for
+  example when they have expired; `setup.sh` only makes keys that do not exist yet.
+- The files belong to you, not to root: the container runs with your user and group id, so `tls/` must be
+  writable for you. If it belongs to someone else (it was made with `sudo`, say), the script says so and
+  shows the `chown` that fixes it.
+- The keys, certificates and `tls/` itself are made readable for everybody (`644`, `755`), whatever
+  your umask is. OpenSSL would make a private key `0600`, and on Linux the nginx in its container, which
+  runs as another user, could then not read it and would not start. These are throwaway localhost keys.
 - `openssl_client.sh` runs in a container, connects to nginx (or `openssl` for the s_server
   container) and prints the answer: protocol, cipher and key exchange group.
 - No host ports are published. Everything runs on the `pqc-lab` network.
