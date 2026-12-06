@@ -35,6 +35,12 @@ Hybrids combine a classic and a post-quantum algorithm, so an attacker has to br
    not post-quantum. (`openssh/` does this in the lab.)
 4. List every RSA and elliptic curve key you have. Key exchange first, signatures next.
 
+Which OpenSSL version? The post-quantum support (**ML-KEM**, **ML-DSA**, **SLH-DSA** and the hybrid
+default groups) arrived with 3.5.0. The later 3.5.x releases are patch releases: their notes list no
+fix specific to these algorithms, so any current 3.5.x is fine, and the patch level mostly matters for
+security fixes. If a server sets its TLS groups with the `DEFAULT` keyword, use 3.5.6 or later (CVE-2026-2673).
+The labs ran on 3.5.10 (see the [release notes](https://openssl-library.org/news/openssl-3.5-notes)).
+
 ## Other software
 
 Not everything you run is **OpenSSL** or **OpenSSH**. The programming languages, runtimes and
