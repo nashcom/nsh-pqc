@@ -60,8 +60,8 @@ user key. The same key signs a file, and a CA key signs a user key into a certif
 
 ## Versions
 
-`alpine:latest` has **OpenSSH 10.6** with **OpenSSL 3.5.10** (Ubuntu is on 10.2). The version this was
-written against reports:
+`alpine:latest` has **OpenSSH 10.6** with **OpenSSL 3.5.10**. The version this was written against
+reports:
 
 ```
 OpenSSH_10.6p2, OpenSSL 3.5.10 1 Dec 2026
@@ -69,6 +69,18 @@ OpenSSH_10.6p2, OpenSSL 3.5.10 1 Dec 2026
 
 and lists the key types `ssh-mldsa44-ed25519` and `ssh-mldsa44-ed25519-cert` in `ssh -Q key`.
 Run `./ssh_info.sh` to see what your image supports; that output is the reference, not this text.
+
+What this means on Ubuntu:
+
+| What                                         | Ubuntu now (OpenSSH 10.2)  | Lab (OpenSSH 10.6)       |
+|:---------------------------------------------|:---------------------------|:-------------------------|
+| Step 1: `mlkem768x25519-sha256` key exchange | Yes, default since 10.0    | Yes                      |
+| Step 2: **ML-DSA** hybrid host and user keys | Not yet                    | Yes, verified in the lab |
+
+Ubuntu administrators can do step 1 today with the stock package. The **ML-DSA** keys are expected
+in Ubuntu 27.04, so they are close. That is an interim release, not an LTS, so a system on an LTS
+release will not have them from the stock package at first. Until then use a newer OpenSSH, such as
+the container of this lab, to test step 2.
 
 ## Step 2 in this lab
 

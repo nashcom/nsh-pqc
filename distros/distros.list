@@ -1,0 +1,21 @@
+# The distributions of the lab, one per line:  id|title|container image|package manager
+# id: what you give ./run.sh (./run.sh alpine), title: the name used while the lab runs,
+# package manager: dnf, tdnf, apt, zypper or apk (see check_in_container.sh).
+# A line that starts with # and empty lines are ignored. To add a distribution add a line.
+rhel10|RHEL 10 (UBI)|registry.access.redhat.com/ubi10/ubi|dnf
+rocky10|Rocky Linux 10|rockylinux/rockylinux:10|dnf
+alma10|AlmaLinux 10|almalinux:10|dnf
+centos10|CentOS Stream 10|quay.io/centos/centos:stream10|dnf
+oracle10|Oracle Linux 10|oraclelinux:10|dnf
+amazon2023|Amazon Linux 2023|amazonlinux:2023|dnf
+photon5|Photon OS 5|photon:5.0|tdnf
+azure3|Azure Linux 3.0|mcr.microsoft.com/azurelinux/base/core:3.0|tdnf
+sles16|SLES 16 (BCI)|registry.suse.com/bci/bci-base:16.0|zypper
+leap16|openSUSE Leap 16|registry.opensuse.org/opensuse/leap:16.0|zypper
+ubuntu2604|Ubuntu 26.04 LTS|ubuntu:26.04|apt
+debian13|Debian 13|debian:13|apt
+fedora|Fedora (current release)|fedora:latest|dnf
+kali|Kali Linux (rolling)|kalilinux/kali-rolling|apt
+wolfi|Wolfi (rolling)|cgr.dev/chainguard/wolfi-base|apk
+alpine|Alpine (the labs)|alpine:latest|apk
+

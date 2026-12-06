@@ -13,8 +13,15 @@ export MSYS2_ARG_CONV_EXCL="*"
 # and an empty line. Usage: print_header "Title" ["description line" ...]
 print_header()
 {
-  local LINE TITLE
-  LINE=$(printf '%80s' '' | tr ' ' '-')
+  local LINE TITLE COUNT
+  # No external tool here: a minimal container image may not have tr or sed yet
+  LINE=""
+  COUNT=0
+  while [ "$COUNT" -lt 80 ]
+  do
+    LINE="$LINE-"
+    COUNT=$((COUNT + 1))
+  done
   TITLE="$1"
   shift
 
