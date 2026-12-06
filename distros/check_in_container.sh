@@ -344,7 +344,13 @@ OSSL_NUMBER=$(openssl version 2>&1 | cut -d" " -f2)
 SSH_NUMBER=$(ssh -V 2>&1 | cut -d" " -f1 | cut -d"," -f1 | sed 's/^OpenSSH_//')
 LIBC=$(libc_version)
 
+# In the table "Yes" says the feature is there, "-" says: tested, and it is not there
+mark()
+{
+  [ "$1" = "yes" ] && echo "Yes" || echo "-"
+}
+
 print_header "$TITLE: versions"
-echo "  after the update : $RELEASE | $OSSL_NUMBER | $SSH_NUMBER | $LIBC | $TLS_KEM | $SSH_KEM | $TLS_DSA | $SSH_DSA"
+echo "  after the update : $RELEASE | $OSSL_NUMBER | $SSH_NUMBER | $LIBC | $(mark $TLS_KEM) | $(mark $SSH_KEM) | $(mark $TLS_DSA) | $(mark $SSH_DSA)"
 echo
 

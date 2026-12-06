@@ -71,7 +71,8 @@ write_report()
     versions_table
     echo
     echo "OpenSSL and OpenSSH after updating all packages, with the name the system gives itself."
-    echo "Step 1 is the hybrid key exchange in TLS and in SSH, step 2 the ML-DSA key types in SSH."
+    echo "Step 1 is the hybrid key exchange in TLS and in SSH, step 2 ML-DSA in TLS and in SSH."
+    echo "Yes = the test ran and the feature works, - = the test ran and the feature is not there."
     echo "Produced by \`./run.sh\` (a run of all distributions); see [README.md](README.md)."
     echo
   } > "$SCRIPT_DIR/RESULTS.md"

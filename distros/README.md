@@ -26,7 +26,8 @@ replace the full one.
 Windows cannot run in a container, so it is not in the table. Its versions are stated by hand in
 [WINDOWS.md](WINDOWS.md).
 
-The table shows what the packages of the distribution offer:
+The table shows what the packages of the distribution offer. `Yes` means the test ran and the
+feature works, `-` means the test ran and the feature is not there:
 
 | Column     | Meaning                                                                       |
 |:-----------|:------------------------------------------------------------------------------|
@@ -54,7 +55,7 @@ What the run of 2026-12-06 showed (16 distributions):
   Wolfi) and 3.6 (Kali). That is not a verdict: vendors backport security fixes into an old
   version number, so check the vendor's security page, not the number, before you decide a
   package is too old.
-- **Azure Linux lists the groups but the handshake says no.** Its OpenSSL lists
+- **Azure Linux lists the groups but the handshake shows `-`.** Its OpenSSL lists
   `X25519MLKEM768` from Microsoft's SymCrypt provider, yet the test handshake did not negotiate
   it. The table shows what the test saw; why is not yet explained.
 
@@ -99,11 +100,11 @@ Two kinds of lines come out of a run, and they mean different things:
 | Kind    | Shown as                    | What it says                                                  |
 |:--------|:----------------------------|:--------------------------------------------------------------|
 | Checks  | `[ PASSED ]` / `[ FAILED ]` | Whether the result can be trusted (see below)                 |
-| Result  | The table                   | What the distribution offers: `yes` or `no` for each column   |
+| Result  | The table                   | What the distribution offers: `Yes` or `-` for each column    |
 
 The checks are: the container started, the packages installed and updated, the tools are there,
-and OpenSSL and OpenSSH answered when asked. A distribution without a feature is a `no` in the
-table, not a failed check. `[ FAILED ]` always means something is wrong with the run itself.
+and OpenSSL and OpenSSH answered when asked. A distribution without a feature is a `-` in the
+table (the test ran and the feature is not there), not a failed check. `[ FAILED ]` always means something is wrong with the run itself.
 
 The answers in the table come from these tests:
 

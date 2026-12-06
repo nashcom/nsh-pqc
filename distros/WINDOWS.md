@@ -15,6 +15,8 @@ It is not a result of the lab. The state is from 2026-12-06; check the sources b
 
 - **Step 2 on Windows comes with Git for Windows today.** In the Linux run the ML-DSA key types appeared with OpenSSH 10.6.
   Git for Windows 2.56.1.windows.2 ships OpenSSH 10.6p2 with OpenSSL 4.1.0 and lists `ssh-mldsa44-ed25519` (`ssh -Q key`).
+  It lists both hybrid key exchanges (`mlkem768x25519-sha256`, `mlkem768nistp256-sha256`), uses `mlkem768x25519-sha256` by default,
+  and lists `ssh-mldsa44-ed25519` as a key and signature type (`ssh -Q sig`). This is what the client lists; no login was tested.
   The `ssh` in Git Bash is its own copy, not the one in PowerShell, so the two can show different versions.
   The newest Win32-OpenSSH found is based on 10.0, so it has no step 2.
 
