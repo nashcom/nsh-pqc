@@ -71,8 +71,8 @@ docker compose up -d
 ./openssl_client.sh openssl
 ```
 
-- `create_key_cert.sh` generates the keys and certificates in `tls/` (not in git). It needs
-  OpenSSL 3.5 or later on the host; run it in a container of your OpenSSL image if you have none.
+- `create_key_cert.sh` generates the keys and certificates in `tls/` (not in git). It runs OpenSSL in a
+  throwaway container of the Nash!Com image, so the only thing needed on the host is Docker.
 - `openssl_client.sh` runs in a container, connects to nginx (or `openssl` for the s_server
   container) and prints the answer: protocol, cipher and key exchange group.
 - No host ports are published. Everything runs on the `pqc-lab` network.

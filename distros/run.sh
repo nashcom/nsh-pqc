@@ -31,22 +31,51 @@ versions_table()
       while (length(S) < N) S = S "-"
       return S
     }
-    BEGIN { split("Distribution|OpenSSL|OpenSSH|libc|Step 1 TLS|Step 1 SSH|Step 2 TLS|Step 2 SSH", H, "|"); for (I = 1; I <= 8; I++) W[I] = length(H[I]) }
-    { for (I = 1; I <= 8; I++) { R[NR, I] = $I; if (length($I) > W[I]) W[I] = length($I) } }
+    BEGIN { split("Distribution|OpenSSL|OpenSSH|libc|Step 1 TLS|Step 1 SSH|Step 2 TLS|Step 2 SSH|curl|Step 1 curl", H, "|"); for (I = 1; I <= 10; I++) W[I] = length(H[I]) }
+    { for (I = 1; I <= 10; I++) { R[NR, I] = $I; if (length($I) > W[I]) W[I] = length($I) } }
     END {
       LINE = "|"
       SEP = "|"
-      for (I = 1; I <= 8; I++) { LINE = LINE " " pad(H[I], W[I]) " |"; SEP = SEP ":" dashes(W[I] + 1) "|" }
+      for (I = 1; I <= 10; I++) { LINE = LINE " " pad(H[I], W[I]) " |"; SEP = SEP ":" dashes(W[I] + 1) "|" }
       print LINE
       print SEP
       for (N = 1; N <= NR; N++)
       {
         LINE = "|"
-        for (I = 1; I <= 8; I++) LINE = LINE " " pad(R[N, I], W[I]) " |"
+        for (I = 1; I <= 10; I++) LINE = LINE " " pad(R[N, I], W[I]) " |"
         print LINE
       }
     }
   ' "$DISTROS_VERSIONS"
+}
+
+
+# print_legend: the meaning of the columns, as a table (lines without a blank line between them would
+# run together into one paragraph in Markdown)
+print_legend()
+{
+  LEGEND_FILE=$(mktemp)
+
+  cat > "$LEGEND_FILE" <<'LEGEND'
+Distribution|The name the system gives itself, after updating all packages
+OpenSSL, OpenSSH|The versions of the packages of the distribution
+libc|The C library (information, not a check)
+Step 1 TLS|A TLS handshake on localhost negotiates the hybrid group `X25519MLKEM768`
+Step 1 SSH|OpenSSH offers the key exchange `mlkem768x25519-sha256`
+Step 2 TLS|A TLS handshake on localhost works with an ML-DSA-65 certificate
+Step 2 SSH|OpenSSH has ML-DSA key types
+curl|The version of curl and the TLS library it reports
+Step 1 curl|`curl --curves X25519MLKEM768` completes a handshake with a server that accepts only that group
+LEGEND
+
+  echo "## Legend"
+  echo
+  make_table "$LEGEND_FILE" "Column|Meaning"
+  echo
+  echo "\`Yes\` = the test ran and the feature works. \`-\` = the test ran and the feature is not there."
+  echo "\`N/A\` = the test could not be made (curl is not installed in the image)."
+
+  rm -f "$LEGEND_FILE"
 }
 
 
@@ -70,9 +99,8 @@ write_report()
     echo
     versions_table
     echo
-    echo "OpenSSL and OpenSSH after updating all packages, with the name the system gives itself."
-    echo "Step 1 is the hybrid key exchange in TLS and in SSH, step 2 ML-DSA in TLS and in SSH."
-    echo "Yes = the test ran and the feature works, - = the test ran and the feature is not there."
+    print_legend
+    echo
     echo "Produced by \`./run.sh\` (a run of all distributions); see [README.md](README.md)."
     echo
   } > "$SCRIPT_DIR/RESULTS.md"

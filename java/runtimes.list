@@ -1,0 +1,61 @@
+# The Java runtimes of the lab, one per line:  id|title|container image|package manager|JDK package
+# id: what you give ./run.sh (./run.sh semeru25), title: the name used while the lab runs.
+# The last two fields are only for the OpenJDK of a Linux distribution: the image has no Java, so the
+# script installs the package with the package manager (dnf, tdnf, apt, zypper or apk) after the update.
+# Fields 6 and 7 are for Domino: the java command (default: java) and the directory it runs from.
+# The package manager "none" means: no package update (the runtime comes with its product).
+# Which packages a distribution has: ../distros/java_packages.sh (it writes ../distros/JAVA_PACKAGES.md).
+# A line that starts with # and empty lines are ignored. To add a runtime add a line.
+semeru17|IBM Semeru 17|ibm-semeru-runtimes:open-17-jdk
+semeru21|IBM Semeru 21|ibm-semeru-runtimes:open-21-jdk
+semeru25|IBM Semeru 25|ibm-semeru-runtimes:open-25-jdk
+semeru27|IBM Semeru 27|ibm-semeru-runtimes:open-27-jdk
+# Java that comes with HCL Domino: a local image, started as the user notes, run from the data directory
+domino|HCL Domino (container)|hclcom/domino:latest|none||/opt/hcl/domino/bin/java|/local/notesdata
+
+# The OpenJDK of the Linux distributions: the image of the distribution, the JDK package of the
+# distribution installed after the update. Packages that ../distros/JAVA_PACKAGES.md does not list
+# are tried anyway and show up as FAILED (the package is not there): see what stays.
+ubuntu2604-17|Ubuntu 26.04 OpenJDK 17|ubuntu:26.04|apt|openjdk-17-jdk-headless
+ubuntu2604-21|Ubuntu 26.04 OpenJDK 21|ubuntu:26.04|apt|openjdk-21-jdk-headless
+ubuntu2604-25|Ubuntu 26.04 OpenJDK 25|ubuntu:26.04|apt|openjdk-25-jdk-headless
+debian13-21|Debian 13 OpenJDK 21|debian:13|apt|openjdk-21-jdk-headless
+debian13-25|Debian 13 OpenJDK 25|debian:13|apt|openjdk-25-jdk-headless
+kali-21|Kali Linux OpenJDK 21|kalilinux/kali-rolling|apt|openjdk-21-jdk-headless
+kali-25|Kali Linux OpenJDK 25|kalilinux/kali-rolling|apt|openjdk-25-jdk-headless
+rhel10-21|RHEL 10 (UBI) OpenJDK 21|registry.access.redhat.com/ubi10/ubi|dnf|java-21-openjdk-devel
+rhel10-25|RHEL 10 (UBI) OpenJDK 25|registry.access.redhat.com/ubi10/ubi|dnf|java-25-openjdk-devel
+rocky10-21|Rocky Linux 10 OpenJDK 21|rockylinux/rockylinux:10|dnf|java-21-openjdk-devel
+rocky10-25|Rocky Linux 10 OpenJDK 25|rockylinux/rockylinux:10|dnf|java-25-openjdk-devel
+alma10-21|AlmaLinux 10 OpenJDK 21|almalinux:10|dnf|java-21-openjdk-devel
+alma10-25|AlmaLinux 10 OpenJDK 25|almalinux:10|dnf|java-25-openjdk-devel
+centos10-21|CentOS Stream 10 OpenJDK 21|quay.io/centos/centos:stream10|dnf|java-21-openjdk-devel
+centos10-25|CentOS Stream 10 OpenJDK 25|quay.io/centos/centos:stream10|dnf|java-25-openjdk-devel
+oracle10-21|Oracle Linux 10 OpenJDK 21|oraclelinux:10|dnf|java-21-openjdk-devel
+oracle10-25|Oracle Linux 10 OpenJDK 25|oraclelinux:10|dnf|java-25-openjdk-devel
+fedora-25|Fedora OpenJDK 25|fedora:latest|dnf|java-25-openjdk-devel
+amazon2023-17|Amazon Linux 2023 Corretto 17|amazonlinux:2023|dnf|java-17-amazon-corretto-devel
+amazon2023-21|Amazon Linux 2023 Corretto 21|amazonlinux:2023|dnf|java-21-amazon-corretto-devel
+amazon2023-25|Amazon Linux 2023 Corretto 25|amazonlinux:2023|dnf|java-25-amazon-corretto-devel
+sles16-17|SLES 16 (BCI) OpenJDK 17|registry.suse.com/bci/bci-base:16.0|zypper|java-17-openjdk-devel
+sles16-21|SLES 16 (BCI) OpenJDK 21|registry.suse.com/bci/bci-base:16.0|zypper|java-21-openjdk-devel
+sles16-25|SLES 16 (BCI) OpenJDK 25|registry.suse.com/bci/bci-base:16.0|zypper|java-25-openjdk-devel
+leap16-17|openSUSE Leap 16 OpenJDK 17|registry.opensuse.org/opensuse/leap:16.0|zypper|java-17-openjdk-devel
+leap16-21|openSUSE Leap 16 OpenJDK 21|registry.opensuse.org/opensuse/leap:16.0|zypper|java-21-openjdk-devel
+leap16-25|openSUSE Leap 16 OpenJDK 25|registry.opensuse.org/opensuse/leap:16.0|zypper|java-25-openjdk-devel
+azure3-17|Azure Linux 3.0 OpenJDK 17|mcr.microsoft.com/azurelinux/base/core:3.0|tdnf|msopenjdk-17
+azure3-21|Azure Linux 3.0 OpenJDK 21|mcr.microsoft.com/azurelinux/base/core:3.0|tdnf|msopenjdk-21
+azure3-25|Azure Linux 3.0 OpenJDK 25|mcr.microsoft.com/azurelinux/base/core:3.0|tdnf|msopenjdk-25
+photon5-17|Photon OS 5 OpenJDK 17|photon:5.0|tdnf|openjdk17
+photon5-21|Photon OS 5 OpenJDK 21|photon:5.0|tdnf|openjdk21
+alpine-17|Alpine OpenJDK 17|alpine:latest|apk|openjdk17-jdk
+alpine-21|Alpine OpenJDK 21|alpine:latest|apk|openjdk21-jdk
+alpine-25|Alpine OpenJDK 25|alpine:latest|apk|openjdk25-jdk
+wolfi-17|Wolfi OpenJDK 17|cgr.dev/chainguard/wolfi-base|apk|openjdk-17|/usr/lib/jvm/java-17-openjdk/bin/java
+wolfi-21|Wolfi OpenJDK 21|cgr.dev/chainguard/wolfi-base|apk|openjdk-21|/usr/lib/jvm/java-21-openjdk/bin/java
+wolfi-25|Wolfi OpenJDK 25|cgr.dev/chainguard/wolfi-base|apk|openjdk-25|/usr/lib/jvm/java-25-openjdk/bin/java
+
+# Oracle JDK: the registry did not allow an anonymous pull when this was written. After a
+# "docker login container-registry.oracle.com" (and accepting the Oracle terms) remove the #.
+#oracle25|Oracle JDK 25|container-registry.oracle.com/java/jdk:25
+

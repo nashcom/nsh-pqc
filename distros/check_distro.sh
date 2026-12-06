@@ -34,7 +34,7 @@ then
 fi
 
 # The versions of this distribution for the table at the end of run.sh. The container prints one line:
-#   after the update : Release name | OpenSSL | OpenSSH | libc | Step 1 TLS | Step 1 SSH | Step 2 TLS | Step 2 SSH
+#   after the update : Release name | OpenSSL | OpenSSH | libc | Step 1 TLS | Step 1 SSH | Step 2 TLS | Step 2 SSH | curl and its TLS library | Step 1 curl
 if [ -n "$DISTROS_VERSIONS" ]
 then
   grep '^  after the update :' "$LOG" | while IFS= read -r VLINE

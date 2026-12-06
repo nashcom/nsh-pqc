@@ -26,16 +26,29 @@ replace the full one.
 Windows cannot run in a container, so it is not in the table. Its versions are stated by hand in
 [WINDOWS.md](WINDOWS.md).
 
+A second table says which **OpenJDK** packages (17, 21 and 25) each distribution offers, with the exact
+version. It asks the package manager and installs nothing; a run of all distributions writes
+[JAVA_PACKAGES.md](JAVA_PACKAGES.md):
+
+```bash
+./java_packages.sh
+```
+
+A package that is available says nothing about post-quantum features: what Java runtimes offer is
+measured in the [java](../java) area.
+
 The table shows what the packages of the distribution offer. `Yes` means the test ran and the
 feature works, `-` means the test ran and the feature is not there:
 
-| Column     | Meaning                                                                       |
-|:-----------|:------------------------------------------------------------------------------|
-| libc       | The C library: `glibc 2.39` or `musl 1.2.5` (information, not a check)        |
-| Step 1 TLS | A TLS handshake on localhost negotiates the hybrid group `X25519MLKEM768`     |
-| Step 1 SSH | OpenSSH offers the key exchange `mlkem768x25519-sha256`                       |
-| Step 2 TLS | A TLS handshake on localhost works with an ML-DSA-65 certificate              |
-| Step 2 SSH | OpenSSH has ML-DSA key types (`ssh-mldsa44-ed25519`)                          |
+| Column      | Meaning                                                                                         |
+|:------------|:------------------------------------------------------------------------------------------------|
+| libc        | The C library: `glibc 2.39` or `musl 1.2.5` (information, not a check)                          |
+| Step 1 TLS  | A TLS handshake on localhost negotiates the hybrid group `X25519MLKEM768`                       |
+| Step 1 SSH  | OpenSSH offers the key exchange `mlkem768x25519-sha256`                                         |
+| Step 2 TLS  | A TLS handshake on localhost works with an ML-DSA-65 certificate                                |
+| Step 2 SSH  | OpenSSH has ML-DSA key types (`ssh-mldsa44-ed25519`)                                            |
+| curl        | The version of curl and the TLS library it reports (`OpenSSL/3.5.1`, `GnuTLS`, ...)             |
+| Step 1 curl | `curl --curves X25519MLKEM768` completes a handshake with a server that accepts only that group |
 
 What the run of 2026-12-06 showed (16 distributions):
 
@@ -97,10 +110,10 @@ For each distribution:
 
 Two kinds of lines come out of a run, and they mean different things:
 
-| Kind    | Shown as                    | What it says                                                  |
-|:--------|:----------------------------|:--------------------------------------------------------------|
-| Checks  | `[ PASSED ]` / `[ FAILED ]` | Whether the result can be trusted (see below)                 |
-| Result  | The table                   | What the distribution offers: `Yes` or `-` for each column    |
+| Kind   | Shown as                    | What it says                                               |
+|:-------|:----------------------------|:-----------------------------------------------------------|
+| Checks | `[ PASSED ]` / `[ FAILED ]` | Whether the result can be trusted (see below)              |
+| Result | The table                   | What the distribution offers: `Yes` or `-` for each column |
 
 The checks are: the container started, the packages installed and updated, the tools are there,
 and OpenSSL and OpenSSH answered when asked. A distribution without a feature is a `-` in the
@@ -108,12 +121,14 @@ table (the test ran and the feature is not there), not a failed check. `[ FAILED
 
 The answers in the table come from these tests:
 
-| Column     | How it is found                                                                    |
-|:-----------|:-----------------------------------------------------------------------------------|
-| Step 1 TLS | `openssl s_server` and `s_client` on localhost with `-groups X25519MLKEM768`       |
-| Step 1 SSH | `ssh -Q kex`, looking for `mlkem768x25519-sha256`                                  |
-| Step 2 TLS | The same pair with an ML-DSA-65 test certificate and `-sigalgs mldsa65`            |
-| Step 2 SSH | `ssh -Q key`, looking for `mldsa` in a key type                                    |
+| Column      | How it is found                                                                              |
+|:------------|:---------------------------------------------------------------------------------------------|
+| Step 1 TLS  | `openssl s_server` and `s_client` on localhost with `-groups X25519MLKEM768`                 |
+| Step 1 SSH  | `ssh -Q kex`, looking for `mlkem768x25519-sha256`                                            |
+| Step 2 TLS  | The same pair with an ML-DSA-65 test certificate and `-sigalgs mldsa65`                      |
+| Step 2 SSH  | `ssh -Q key`, looking for `mldsa` in a key type                                              |
+| curl        | `curl -V`: the version and the TLS library of libcurl; curl follows that library             |
+| Step 1 curl | `curl --curves X25519MLKEM768` against `openssl s_server` that accepts only the hybrid group |
 
 The TLS tests are real connections: a classical handshake first (it proves that the test itself
 works, and it is a check), then the hybrid one and the ML-DSA one (they are results). The test

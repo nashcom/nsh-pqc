@@ -78,3 +78,38 @@ check_host_openssl()
     exit 1
   fi
 }
+
+
+# make_table FILE "Head 1|Head 2|...": the lines of the file (columns separated by |) as an aligned Markdown table
+make_table()
+{
+  awk -F"|" -v HEAD="$2" '
+    function pad(S, N)
+    {
+      while (length(S) < N) S = S " "
+      return S
+    }
+    function dashes(N,   S)
+    {
+      S = ""
+      while (length(S) < N) S = S "-"
+      return S
+    }
+    BEGIN { C = split(HEAD, H, "|"); for (I = 1; I <= C; I++) W[I] = length(H[I]) }
+    { for (I = 1; I <= C; I++) { R[NR, I] = $I; if (length($I) > W[I]) W[I] = length($I) } }
+    END {
+      LINE = "|"
+      SEP = "|"
+      for (I = 1; I <= C; I++) { LINE = LINE " " pad(H[I], W[I]) " |"; SEP = SEP ":" dashes(W[I] + 1) "|" }
+      print LINE
+      print SEP
+      for (N = 1; N <= NR; N++)
+      {
+        LINE = "|"
+        for (I = 1; I <= C; I++) LINE = LINE " " pad(R[N, I], W[I]) " |"
+        print LINE
+      }
+    }
+  ' "$1"
+}
+

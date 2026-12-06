@@ -313,6 +313,21 @@ verdict ok $? "$TITLE: the OpenSSL and OpenSSH client packages install"
 
 install_libc_tools
 
+# curl is a client of its own: it uses the TLS library it was built with (mostly the OpenSSL of the
+# system), so it is asked and tested as well. A system without curl is "N/A" in the table, not an error.
+install_curl()
+{
+  case "$PKG" in
+    apt)    run_quiet apt-get install -y curl ;;
+    dnf)    run_quiet dnf install -y curl ;;
+    tdnf)   run_quiet tdnf install -y curl ;;
+    zypper) run_quiet zypper --non-interactive install curl ;;
+    apk)    run_quiet apk add --no-cache curl ;;
+  esac
+}
+
+install_curl
+
 # The tools this script and the helper libraries use
 MISSING=""
 for TOOL in ssh openssl grep sed awk tr cut sort tail sleep
@@ -337,6 +352,58 @@ verdict ok $? "$TITLE: the packages update"
 
 pqc_checks "updated"
 
+# curl_tests: curl against the same kind of test server on localhost. Sets CURL_NUMBER (version and the
+# TLS library it reports) and CURL_KEM (yes, no, na). A classical handshake comes first (a check), then
+# --curves X25519MLKEM768 against a server that accepts nothing else (a result).
+curl_tests()
+{
+  CURL_KEM="na"
+  CURL_NUMBER="-"
+
+  print_header "$TITLE, curl" \
+    "What happens: curl asks which TLS library it was built with and connects to a test server on" \
+    "localhost. What to look for: the library (OpenSSL, GnuTLS, wolfSSL, ...) decides whether the hybrid" \
+    "group works. curl follows its library; it has no post-quantum code of its own."
+
+  if ! command -v curl > /dev/null 2>&1
+  then
+    echo "curl is not installed in this container (the package could not be installed)."
+    return 0
+  fi
+
+  CURL_LINE=$(curl -V 2>&1 | head -n 1)
+  echo "$CURL_LINE"
+  CURL_VER=$(echo "$CURL_LINE" | sed -n 's/^curl \([^ ]*\).*/\1/p')
+  CURL_LIB=$(echo "$CURL_LINE" | sed -n 's/.*libcurl\/[^ ]* \([^ ]*\).*/\1/p')
+  CURL_NUMBER="$CURL_VER $CURL_LIB"
+  CURL_KEM="no"
+
+  # 1. The classical handshake: the test itself works
+  start_server ec.crt ec.key X25519
+  verdict ok $? "$TITLE: the curl test server starts"
+  curl -sS -o /dev/null --cacert ec.crt --curves X25519 "https://127.0.0.1:$TLS_PORT/" > curl.out 2>&1
+  CURL_RC=$?
+  cat curl.out
+  verdict ok $CURL_RC "$TITLE: curl makes a classical TLS 1.3 handshake on localhost"
+  stop_server
+
+  # 2. The hybrid group: a server that only accepts it, curl asked for it
+  if start_server ec.crt ec.key X25519MLKEM768
+  then
+    curl -sS -o /dev/null --cacert ec.crt --curves X25519MLKEM768 "https://127.0.0.1:$TLS_PORT/" > curl.out 2>&1
+    [ $? = 0 ] && CURL_KEM="yes"
+    cat curl.out
+  else
+    echo "The test server does not start with the group X25519MLKEM768."
+  fi
+  stop_server
+
+  echo
+  echo "Step 1, curl with X25519MLKEM768: $CURL_KEM"
+}
+
+curl_tests
+
 # The name of the distribution as the system itself says it, and the version numbers only
 RELEASE=$( . /etc/os-release 2>/dev/null; echo "$PRETTY_NAME" )
 [ -z "$RELEASE" ] && RELEASE="$TITLE"
@@ -347,10 +414,14 @@ LIBC=$(libc_version)
 # In the table "Yes" says the feature is there, "-" says: tested, and it is not there
 mark()
 {
-  [ "$1" = "yes" ] && echo "Yes" || echo "-"
+  case "$1" in
+    yes) echo "Yes" ;;
+    na)  echo "N/A" ;;
+    *)   echo "-" ;;
+  esac
 }
 
 print_header "$TITLE: versions"
-echo "  after the update : $RELEASE | $OSSL_NUMBER | $SSH_NUMBER | $LIBC | $(mark $TLS_KEM) | $(mark $SSH_KEM) | $(mark $TLS_DSA) | $(mark $SSH_DSA)"
+echo "  after the update : $RELEASE | $OSSL_NUMBER | $SSH_NUMBER | $LIBC | $(mark $TLS_KEM) | $(mark $SSH_KEM) | $(mark $TLS_DSA) | $(mark $SSH_DSA) | $CURL_NUMBER | $(mark $CURL_KEM)"
 echo
 

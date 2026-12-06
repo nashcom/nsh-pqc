@@ -75,8 +75,8 @@ else
 fi
 
 print_header \
-  "Step 2: Check OpenSSL on the host (optional)" \
-  "Only needed to create the TLS keys in the https area and for RUN_MODE=host." \
+  "Step 2: Check OpenSSL on the host (optional, not needed for the lab)" \
+  "Only for RUN_MODE=host in the https area. The TLS keys are made in a container." \
   "OpenSSL 3.5 or later is required for ML-KEM and ML-DSA."
 
 if command -v openssl > /dev/null 2>&1
@@ -89,10 +89,10 @@ then
 
   if [ "$MAJOR" -lt 3 ] || { [ "$MAJOR" -eq 3 ] && [ "$MINOR" -lt 5 ]; }
   then
-    echo "Warning: older than 3.5, ./https/run.sh cannot create the keys on this host." >&2
+    echo "Warning: older than 3.5, ./https/run.sh cannot run in RUN_MODE=host." >&2
   fi
 else
-  echo "Warning: openssl not found, ./https/run.sh cannot create the keys on this host." >&2
+  echo "Warning: openssl not found, ./https/run.sh cannot run in RUN_MODE=host." >&2
 fi
 
 print_header \
@@ -114,6 +114,23 @@ do
 
   echo
 done
+
+case " $AREAS " in
+  *" https "*)
+    print_header \
+      "Step 4: Create the test keys" \
+      "Makes the TLS keys and certificates of the https lab (also used by the java area) in a throwaway" \
+      "container of the image just pulled, so only Docker is needed. Keys that exist are not replaced:" \
+      "to make new ones run ./https/create_key_cert.sh."
+
+    if [ -s https/tls/mldsa65.key ] && [ -s https/tls/ecdsa384.key ]
+    then
+      echo "The keys exist in https/tls, nothing to do."
+    else
+      sh ./https/create_key_cert.sh || RC=1
+    fi
+    ;;
+esac
 
 sh ./about.sh $AREAS || RC=1
 

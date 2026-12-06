@@ -162,12 +162,38 @@ look for. It is for learning and testing, not a production configuration.
 | [openssh](openssh) | OpenSSH 10.x: ML-KEM key exchange, ML-DSA host/user keys, signatures, CA| 1, 2 |
 | [smime](smime)     | S/MIME with openssl cms: RSA and ML-DSA; ML-KEM encryption not yet possible | 1, 2 |
 | [distros](distros) | 16 Linux distributions: which OpenSSL and OpenSSH do they ship, what do they offer? | 1, 2 |
+| [java](java)       | Java runtimes: hybrid TLS and ML-DSA in IBM Semeru, the distributions' OpenJDK and Domino | 1, 2 |
 
-Each area has its own README, `compose.yml` and `.env.example`. The exception is
-[distros](distros): it has no compose file and nothing to pull, so `setup.sh` does not cover it.
-Run `./run.sh` in that directory (Docker needed); Windows is stated by hand in
+Each area has its own README, `compose.yml` and `.env.example`. The exceptions are
+[distros](distros) and [java](java): they have no compose file and nothing to pull in advance, so `setup.sh`
+does not cover them. Run `./run.sh` in those directories (Docker needed); Windows is stated by hand in
 [distros/WINDOWS.md](distros/WINDOWS.md).
 The shell scripts share a few helper functions (the headers, the network, the OpenSSL check) in [lib.sh](lib.sh).
+
+### How containers are used
+
+Containers do two different jobs in this repository:
+
+| Use                        | Areas                                      | How it works                                              |
+|:---------------------------|:-------------------------------------------|:----------------------------------------------------------|
+| Servers and tools of a lab | https, acme, smtp, openssh, smime          | `docker compose` starts them on the network `pqc-lab`     |
+| One container per system   | distros, java                              | `docker run --rm`: started, asked, thrown away            |
+
+The second use is not the same as running a test server. The image of a Linux distribution carries that
+distribution's own packages, so a container of it answers what that distribution ships: which OpenSSL,
+which OpenSSH, which OpenJDK. There is nothing to install, and the answer is the same on every machine.
+The [distros](distros) area does this for 16 distributions, and the [java](java) area for Java runtimes
+(IBM Semeru, the OpenJDK of the distributions, and the Java that comes with HCL Domino).
+
+For these runs the repository is mounted read-only into the container, one script does the work inside, and
+the container is removed when it ends. Nothing is changed on your computer. A few things to keep in mind:
+
+- **An image is not a full installation.** The Red Hat image (UBI) sees only a part of the RHEL repositories,
+  and a container uses the kernel of the host. The result says what the packages offer, not how a
+  hardened server is configured.
+- **A tag moves.** `alpine:latest` or `open-25-jdk` is a newer image next month, so every result has a date, and
+  the exact versions are in the table.
+- **Windows cannot be run this way.** It is stated by hand in [distros/WINDOWS.md](distros/WINDOWS.md).
 
 ### Requirements
 
@@ -254,8 +280,8 @@ Both take an optional area: `./setup.sh https`, `./about.sh openssh`.
 | Compose 2.20 or later                     | Stops: the acme area needs `include`                 |
 | The Docker engine is running              | Stops: start Docker                                  |
 | Network `pqc-lab` exists                  | Creates it                                           |
-| OpenSSL 3.5 or later on the host          | Warns only: needed to create the https keys          |
 | Pulls images, rebuilds the Alpine images  | Continues, exits with an error at the end            |
+| Creates the https test keys if missing    | Continues, exits with an error at the end            |
 | Runs `about.sh`                           | Same                                                 |
 
 ### Status

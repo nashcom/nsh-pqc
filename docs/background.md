@@ -55,19 +55,19 @@ labs: check your version and configuration.
 | Software      | Step 1: TLS key exchange                             | Step 2: signatures and authentication                          |
 |:--------------|:-----------------------------------------------------|:---------------------------------------------------------------|
 | **Go**        | `X25519MLKEM768` by default since Go 1.24            | ML-DSA in `crypto/mldsa`, `x509` and `tls` since Go 1.27       |
-| **Java**      | Hybrid TLS 1.3 groups in JDK 27 (JEP 527)            | ML-DSA API since JDK 24 (JEP 497); TLS use not confirmed       |
 | **Chrome**    | `X25519MLKEM768` since Chrome 131                    | Public Web PKI transition pending                              |
 | **Safari**    | Default on Apple OS 26 platforms (Safari 26)         | Public Web PKI transition pending                              |
 | **Rustls**    | `X25519MLKEM768` first with the `aws-lc-rs` provider | -                                                              |
 | **BoringSSL** | `X25519MLKEM768` supported                           | ML-DSA primitives (`mldsa.h`); TLS use not confirmed           |
 | **wolfSSL**   | Hybrid ML-KEM groups since wolfSSL 5.8.0             | ML-DSA server certificates, build option `--enable-mldsa`      |
 
+**Java** is not in this table: the runtimes differ by vendor and version, so it has its own page, [java](../java).
+
 How to check such a client: let it connect to a server that shows the negotiated group, such as the
 `nginx` of the [https](../https) lab, and look for `X25519MLKEM768`.
 
 - **Go:** rebuild the program with Go 1.24 or later for the hybrid key exchange (Go 1.27 or later for
   ML-DSA in TLS). `go version <binary>` shows what an existing binary was built with.
-- **Java:** `-Djdk.tls.namedGroups` lists the groups a program may use.
 - **curl with wolfSSL:** needs a curl built with wolfSSL as its TLS backend (`curl -V` shows it);
   `curl --curves X25519MLKEM768 https://example.com` then forces the hybrid group.
 - **Browsers:** update the browser and the operating system; there is nothing to configure.
@@ -77,7 +77,6 @@ program that names them in `tls.Config.CurvePreferences` still gets them. A stat
 has to be rebuilt: updating the system library does not change it.
 
 Sources: [Go 1.24](https://go.dev/doc/go1.24) and [Go 1.27](https://go.dev/doc/go1.27) release notes,
-[JEP 527](https://openjdk.org/jeps/527), [JEP 497](https://openjdk.org/jeps/497),
 [Chrome and ML-KEM](https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html),
 [Cloudflare PQC support](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/),
 [Rustls defaults](https://rustls.dev/docs/rustls/manual/_05_defaults/index.html),
