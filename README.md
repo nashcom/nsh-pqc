@@ -103,14 +103,16 @@ Where the protocols stand, as seen in this lab (December 2026), and what to do f
 Check the versions of your own software: support depends on the library
 (OpenSSL 3.5 or later, OpenSSH 10 or later) and on the product built on it.
 
-| Protocol          | Step 1: key exchange                                                          | Step 2: keys, certificates         | Lab status                      |
-|:------------------|:------------------------------------------------------------------------------|:-----------------------------------|:--------------------------------|
-| TLS, HTTPS        | `X25519MLKEM768` hybrid                                                       | ML-DSA in lab; public: not yet     | Verified                        |
-| ACME              | As TLS                                                                        | ML-DSA-65 enrollment, test CA      | Verified (test CA)              |
-| OpenSSH           | `mlkem768x25519-sha256`                                                       | ML-DSA hybrid keys, signatures, CA | Verified                        |
-| SMTP STARTTLS     | `X25519MLKEM768` hybrid                                                       | Rarely checked                     | Verified                        |
-| S/MIME            | ML-KEM: not in OpenSSL 3.5 cms                                                | ML-DSA signing works; mostly RSA   | Step 2 verified, step 1 blocked |
-| Java (TLS client) | `X25519MLKEM768` in OpenJDK 25.0.5.1 and Semeru; not yet in OpenJDK 21 and 17 | ML-DSA in TLS: in no Java tested   | Verified, see [java](java)      |
+| Protocol          | Step 1: key exchange                                                          | Step 2: keys, certificates          | Lab status                                  |
+|:------------------|:------------------------------------------------------------------------------|:------------------------------------|:--------------------------------------------|
+| TLS, HTTPS        | `X25519MLKEM768` hybrid                                                       | ML-DSA in lab; public: not yet      | Verified                                    |
+| ACME              | As TLS                                                                        | ML-DSA-65 enrollment, test CA       | Verified (test CA)                          |
+| OpenSSH           | `mlkem768x25519-sha256`                                                       | ML-DSA hybrid keys, signatures, CA  | Verified                                    |
+| SMTP STARTTLS     | `X25519MLKEM768` hybrid                                                       | Rarely checked                      | Verified                                    |
+| S/MIME            | ML-KEM: not in OpenSSL 3.5 cms                                                | ML-DSA signing works; mostly RSA    | Step 2 verified, step 1 blocked             |
+| Java (TLS client) | `X25519MLKEM768` in OpenJDK 25.0.5.1 and Semeru; not yet in OpenJDK 21 and 17 | ML-DSA in TLS: in no Java tested    | Verified, see [java](java)                  |
+| WireGuard         | Classic Curve25519: not quantum-resistant                                     | Classic static keys                 | Assessment only, see [wireguard](wireguard) |
+| WireGuard + PSK   | Symmetric pre-shared key protects the session keys, no ML-KEM                 | Classic keys, PSK needed to connect | Assessment only, see [wireguard](wireguard) |
 
 Recommendations, in this order:
 
@@ -151,7 +153,12 @@ Recommendations, in this order:
    working. Requiring them comes later, and the slowest client sets the date. The [java](java) area shows what to
    expect from Java.
 
-8. **Take stock of all RSA and elliptic curve keys.** Key exchange first, signatures next.
+8. **WireGuard:** it has no ML-KEM, but it has a setting that covers step 1 today: a pre-shared key (PSK),
+   a different random one for each pair of peers, handed over on a protected path. The PSK also helps against
+   impersonation when a tunnel is set up, while the identities stay classic. No new software is needed,
+   see [wireguard](wireguard).
+
+9. **Take stock of all RSA and elliptic curve keys.** Key exchange first, signatures next.
 
 "Verified" means the lab was run by the author and works as described.
 "Background only" means there is no lab yet: do not take that description as a measured result.
@@ -174,10 +181,12 @@ look for. It is for learning and testing, not a production configuration.
 | [smime](smime)     | S/MIME with openssl cms: RSA and ML-DSA; ML-KEM encryption not yet possible | 1, 2 |
 | [distros](distros) | 16 Linux distributions: which OpenSSL and OpenSSH do they ship, what do they offer? | 1, 2 |
 | [java](java)       | Java runtimes: hybrid TLS and ML-DSA in IBM Semeru, the distributions' OpenJDK and Domino | 1, 2 |
+| [wireguard](wireguard) | Documentation only, no code: protection today with a pre-shared key | 1    |
 
 Each area has its own README, `compose.yml` and `.env.example`. The exceptions are
 [distros](distros) and [java](java): they have no compose file and nothing to pull in advance, so `setup.sh`
-does not cover them. Run `./run.sh` in those directories (Docker needed); Windows is stated by hand in
+does not cover them. [wireguard](wireguard) has only a README: no code, no `run.sh`, nothing to run.
+Run `./run.sh` in the other two directories (Docker needed); Windows is stated by hand in
 [distros/WINDOWS.md](distros/WINDOWS.md).
 The shell scripts share a few helper functions (the headers, the network, the OpenSSL check) in [lib.sh](lib.sh).
 

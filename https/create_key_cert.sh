@@ -12,7 +12,19 @@ print_header \
   "The OpenSSL of the Nash!Com image does the work in a throwaway container:" \
   "nothing is needed on this computer except Docker."
 
+# tls/ must belong to you (the container writes as you) and be enterable by the other users that
+# read the keys in the labs (nginx, ...), whatever your umask was.
+umask 022
 mkdir -p tls
+
+if [ ! -w tls ]
+then
+  echo "tls/ is not writable for you (owner: $(ls -ld tls | awk '{print $3}')). Remove it or fix the owner, then run again:" >&2
+  echo "  sudo chown -R $(id -u):$(id -g) tls" >&2
+  exit 1
+fi
+
+chmod 755 tls
 
 # The files must belong to you, not to root: the container runs with your user and group id.
 # A native path for the volume (on Windows with Git Bash the Unix style path does not work)
