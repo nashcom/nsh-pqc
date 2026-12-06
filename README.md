@@ -161,8 +161,12 @@ look for. It is for learning and testing, not a production configuration.
 | [smtp](smtp)       | SMTP STARTTLS: Postfix with the hybrid ML-KEM key exchange      | 1    |
 | [openssh](openssh) | OpenSSH 10.x: ML-KEM key exchange, ML-DSA host/user keys, signatures, CA| 1, 2 |
 | [smime](smime)     | S/MIME with openssl cms: RSA and ML-DSA; ML-KEM encryption not yet possible | 1, 2 |
+| [distros](distros) | 16 Linux distributions: which OpenSSL and OpenSSH do they ship, what do they offer? | 1, 2 |
 
-Each area has its own README, `compose.yml` and `.env.example`.
+Each area has its own README, `compose.yml` and `.env.example`. The exception is
+[distros](distros): it has no compose file and nothing to pull, so `setup.sh` does not cover it.
+Run `./run.sh` in that directory (Docker needed); Windows is stated by hand in
+[distros/WINDOWS.md](distros/WINDOWS.md).
 The shell scripts share a few helper functions (the headers, the network, the OpenSSL check) in [lib.sh](lib.sh).
 
 ### Requirements

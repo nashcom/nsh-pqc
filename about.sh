@@ -1,7 +1,7 @@
 #!/bin/sh
 # Shows which versions the images of the labs contain. The crypto libraries decide which
 # post-quantum algorithms are available. Called by setup.sh, can be run on its own.
-# Usage: about.sh [area ...]    areas: https, acme, smtp, openssh (default: all)
+# Usage: about.sh [area ...]    areas: https, acme, smtp, openssh, smime (default: all)
 
 cd "$(dirname "$0")" || exit 1
 

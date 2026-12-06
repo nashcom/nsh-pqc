@@ -86,6 +86,8 @@ The EAB key ID and HMAC key are secrets. Keep them in your shell or a password m
 a file of this repository.
 
 ```bash
+# GTS; if your LEGO does not know this name, use the directory URL instead:
+# export LEGO_SERVER=https://dv.acme-v02.api.pki.goog/directory
 export LEGO_SERVER=googletrust
 export LEGO_PATH=$(pwd)/lego-google
 export LEGO_EMAIL="you@example.com"

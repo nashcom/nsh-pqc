@@ -1,6 +1,6 @@
 #!/bin/sh
 # Checks the prerequisites and pulls current images for all areas (or one).
-# Usage: setup.sh [area]    area: https, acme, smtp, openssh (default: all)
+# Usage: setup.sh [area]    area: https, acme, smtp, openssh, smime (default: all)
 
 cd "$(dirname "$0")" || exit 1
 
