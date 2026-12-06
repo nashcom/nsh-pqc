@@ -1,21 +1,61 @@
 # Practical post-quantum cryptography for infrastructure administrators.
 
+**New to this? What happens, and why it matters**
+
+When you open a secure website, read mail from a server or log in over SSH, the two computers first set up a
+protected connection. For websites, mail and many other services the protocol that does this is **TLS**; SSH has
+its own. Two things happen first:
+
+1. **They agree on a secret key.** This is the *key exchange*. Everything after it is encrypted with that key.
+2. **The server proves who it is.** It shows a *certificate*, a kind of ID card with a *signature* that nobody
+   else can make. In TLS a *certificate authority* (CA), a trusted issuer, has signed it. SSH usually uses a plain
+   key, without a CA.
+
+**The problem:** today's key exchange uses mathematics that a large quantum computer could break. Nobody knows
+when one will exist. But someone can *record* your encrypted traffic today and decrypt it years later: "harvest
+now, decrypt later". Mail, backups and anything that has to stay secret for years is exposed to it already.
+
+**The fix has two steps:**
+
+- **Step 1, now:** add a new key exchange next to the old one (ML-KEM). It needs a software update and no new
+  certificates, and old clients still connect.
+- **Step 2, later:** new keys and certificates (ML-DSA). This only becomes a problem once an attacker can fake
+  signatures, that is, pretend to be your server. That is further away, but the preparation takes longer, because
+  new certificates need CAs and clients that support them.
+
+Start with step 1 and check that it is really used. The rest of this page shows how.
+
 > **In short**
 >
-> - Two challenges, two timelines: **protect confidentiality today, build quantum-resistant trust
->   for tomorrow. Start both now.**
-> - **Step 1, key exchange (urgent):** update to **OpenSSL 3.5** or later and **OpenSSH** 10 or later, make
->   sure the hybrid **ML-KEM** key exchange is negotiated, and check it. No new identity keys needed.
-> - **Step 2, signatures and certificates (long):** new keys, which always mean new certificates,
->   and CAs that every relying party has to trust. SSH can start now: you control both ends and
->   need no CA. For TLS and public certificates, prepare and test now; the CAs and clients decide
->   when you can switch.
-> - **S/MIME** is a separate case: with OpenSSL 3.5 you can sign with **ML-DSA**, but not yet encrypt
->   to ML-KEM.
-> - **Be ready, do not wait for every client:** offer the new algorithms next to the classic ones. Java clients
->   cannot use the hybrid group everywhere yet and cannot use ML-DSA in TLS at all, so requiring them has to wait;
->   being ready does not.
+> - **Two jobs, two timelines:** keep your data secret today, and prove who you are safely tomorrow.
+>   **Start both now.**
+> - **Step 1, key exchange (urgent):** update to **OpenSSL 3.5** or later and **OpenSSH 10** or later, the programs
+>   most servers use for TLS and SSH. They can then agree on a key that a future quantum computer cannot break, next
+>   to the classic one (a "hybrid" key exchange with the NIST standard **ML-KEM**). The two sides choose it
+>   themselves, so you only have to check that it is used. No new keys or certificates needed.
+> - **Step 2, signatures and certificates (takes longer):** new keys always mean new certificates, and every client
+>   has to trust the CA that issued them. SSH can start now: you control both ends and need no CA. For TLS and
+>   public certificates, prepare and test now; the CAs and clients decide when you can switch.
+> - **Be ready, do not wait for every client:** offer the new algorithms next to the classic ones, and old clients
+>   keep working. S/MIME (signed and encrypted mail) and Java are special cases: see the recommendations below.
 > - **Try it:** `./setup.sh`, then `cd https && ./run.sh`. Everything runs in containers.
+
+**The terms, in one line each**
+
+| Term             | What it is                                                             | Read more                                             |
+|:-----------------|:-----------------------------------------------------------------------|:------------------------------------------------------|
+| TLS              | The protocol behind https, secure mail and many other services         | [https](https)                                        |
+| CA               | Certificate authority: a trusted issuer that signs certificates        | [two steps](docs/two-steps.md)                        |
+| OpenSSL, OpenSSH | The programs most servers use for TLS and for SSH                      | [distros](distros)                                    |
+| ML-KEM           | NIST standard to agree on a key quantum computers cannot break         | [FIPS 203][fips203], [background](docs/background.md) |
+| ML-DSA           | NIST standard for signatures: certificates and SSH keys                | [FIPS 204][fips204]                                   |
+| Hybrid           | The new and the classic algorithm together: at least as safe as today  | [two steps](docs/two-steps.md)                        |
+| `X25519MLKEM768` | Name of the hybrid key exchange in TLS: classic X25519 plus ML-KEM-768 | [two steps](docs/two-steps.md)                        |
+| Step 1, step 2   | Step 1: key exchange, now. Step 2: signatures and certificates, later  | [two steps](docs/two-steps.md)                        |
+| Negotiated       | Client and server agree on the algorithm: you check the result         | [https](https)                                        |
+
+[fips203]: https://csrc.nist.gov/pubs/fips/203/final
+[fips204]: https://csrc.nist.gov/pubs/fips/204/final
 
 ## Why this repository exists
 
